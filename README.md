@@ -1,6 +1,6 @@
 # Sito Keyidea
 
-Sito statico di Keyidea, studio grafico e di comunicazione ad Arezzo: una home e sei pagine dedicate ai servizi. È fatto di HTML, CSS e JavaScript, senza passaggi di compilazione.
+Sito statico di Keyidea, studio grafico e di comunicazione ad Arezzo: undici pagine, tra home, servizi e presentazione dello studio. È fatto di HTML, CSS e JavaScript, senza passaggi di compilazione.
 
 ## Pagine
 
@@ -13,6 +13,12 @@ Sito statico di Keyidea, studio grafico e di comunicazione ad Arezzo: una home e
 | `cataloghi-brochure.html` | Cataloghi e brochure |
 | `pubblicita.html` | Creatività e advertising |
 | `app-digitali.html` | App e soluzioni digitali |
+| `studio.html` | Lo studio |
+| `web-marketing.html` | Web marketing |
+| `video-3d.html` | Video e grafica 3D |
+| `stampa-allestimenti.html` | Stampa e allestimenti |
+
+La home si apre con una slide principale, seguita da sei slide 3D, una per servizio, con parallasse a livelli. Le slide sono gestite da `js/slide.js` e `js/scene.js`; i livelli delle immagini sono in `img/v/`.
 
 Gli stili sono in `css/`, gli script in `js/`, immagini e logo in `img/`.
 

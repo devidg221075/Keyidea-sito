@@ -1,0 +1,38 @@
+/* ---------- slide dei servizi nella hero ---------- */
+#gs{position:absolute;inset:0;width:100%;height:100%;z-index:3;visibility:hidden;pointer-events:none}
+.slides{position:absolute;inset:0;z-index:4;pointer-events:none}
+.sl{position:absolute;inset:0;overflow:hidden;visibility:hidden;opacity:0;color:var(--t);transition:opacity .5s,visibility 0s .5s}
+.sl.on{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .5s}
+.stage .copy{transition:opacity .4s}.stage.cop .copy{opacity:0!important;visibility:hidden!important}
+.sl::before{content:'';position:absolute;inset:0;background:linear-gradient(var(--c),transparent 150px),linear-gradient(90deg,var(--c),transparent 56%);opacity:.8}
+.sl .c{position:absolute;z-index:2;left:var(--gut);top:70px;bottom:0;width:min(600px,42vw);display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3.2vh,30px);}
+.sl h2{font-size:clamp(40px,min(5vw,9.6vh),90px);line-height:1}
+.sl p{font-size:clamp(17px,1.35vw,21px);line-height:1.5;max-width:26em;color:var(--t)}
+.sl .btn{background:var(--t);color:var(--b)}.sl .btn.ghost{background:none;color:var(--t);box-shadow:inset 0 0 0 1.5px currentColor}
+.sl .btn.ghost svg{display:none}
+.ctl{position:absolute;z-index:5;right:var(--gut);bottom:clamp(18px,3.4vh,34px);display:flex;align-items:center;gap:6px;color:#fff;transition:color .5s}
+.ctl.ch{color:var(--notte)}
+.ctl>button{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}.ctl>button:hover{background:rgba(150,110,220,.3)}
+.ctl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tk{display:flex}.tk button{width:30px;height:48px;padding:0 3px;border:0;background:none;color:inherit;cursor:pointer;transition:width .5s cubic-bezier(.6,0,.1,1)}
+.tk i{display:block;height:4px;border-radius:4px;background:currentColor;opacity:.42;position:relative;overflow:hidden}.tk [aria-current=true]{width:74px}
+.tk [aria-current=true] i{opacity:1;background:color-mix(in srgb,currentColor 38%,transparent)}.tk [aria-current=true] i::after{content:'';position:absolute;inset:0;background:currentColor;transform-origin:0 0;transform:scaleX(var(--p,1))}
+.ctl :focus-visible,.sl :focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.stage .hint{right:auto;left:51%;z-index:4}.stage.cop .hint{visibility:hidden}.stage.chiara::before{display:none}#voce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mv{display:none!important}
+@media(max-width:800px){
+ .stage .copy{bottom:82px}
+ .sl::before{background:linear-gradient(var(--c),transparent 130px)}
+ .sl::after{content:'';position:absolute;inset:44% 0 0;background:linear-gradient(transparent,var(--c) 46%);z-index:0}
+ .sl .c{width:auto;right:var(--gut);top:auto;bottom:82px;gap:14px}.sl h2{font-size:clamp(34px,10.4vw,68px)}.sl p{font-size:17px;line-height:1.42}
+ .sl .btn{min-height:52px;font-size:15px}.sl .btn.ghost{display:none}
+ .ctl{left:calc(var(--gut) - 14px);right:calc(var(--gut) - 14px);bottom:16px;justify-content:space-between}.tk{flex:1;justify-content:center}.tk button{width:clamp(22px,7vw,30px)}.tk [aria-current=true]{width:clamp(44px,14vw,74px)}
+}
+@media(max-width:800px) and (max-height:700px){.sl p{display:none}}
+.nb{white-space:nowrap}
+.sl[data-chiara]::before{opacity:1;background:linear-gradient(var(--c) 62px,transparent 170px),linear-gradient(90deg,var(--c),transparent 50%)}
+.ctl.ch{background:rgba(255,255,255,.62);border-radius:40px;padding:0 6px;margin:0 -6px 0 0}.ctl.ch .tk i{opacity:.5}
+@media(max-width:800px){.ctl.ch{background:none;padding:0;margin:0}.sl[data-chiara]::before{background:linear-gradient(var(--c) 40px,transparent 130px)}}
+.ctl.ch .tk [aria-current=true] i{opacity:1}
+@media(min-width:801px){.sl p{max-width:min(26em,33vw)}.sl::before,.sl[data-chiara]::before{background:linear-gradient(var(--c),transparent 150px),linear-gradient(90deg,var(--c) 6%,transparent 58%)}.sl[data-chiara]::before{background:linear-gradient(var(--c) 62px,transparent 170px),linear-gradient(90deg,var(--c) 10%,transparent 54%)}}
+@media(min-width:801px) and (max-width:1240px){.sl h2{font-size:clamp(36px,4.5vw,56px)}.sl::before,.sl[data-chiara]::before{opacity:1;background:linear-gradient(var(--c) 40px,transparent 160px),linear-gradient(90deg,var(--c) 26%,transparent 62%)}}
