@@ -36,3 +36,10 @@ Poi apri <http://localhost:8000>.
 ## Logo
 
 I file del logo in `img/` sono il vettoriale approvato. Il logo non va alterato, deformato né ricomposto con un font.
+
+## Materiali di lavoro
+
+Il sito funziona anche senza queste due cartelle: contengono gli originali da cui si parte per nuove lavorazioni.
+
+- `brand/logo/`: pacchetto completo del logo, con le varianti SVG, i PNG, le favicon e gli strumenti per rigenerarli. Dettagli in `brand/logo/LEGGIMI.md`.
+- `sorgenti/3d/`: script di Blender e grafiche da cui nascono le immagini 3D del sito. Dettagli in `sorgenti/3d/LEGGIMI.md`.
