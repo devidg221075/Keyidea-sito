@@ -45,4 +45,4 @@ La versione vettoriale, renderizzata alla stessa risoluzione dell'originale, si 
 
 ## Nota sulle linee guida
 
-Le linee guida della Tavola Master dicono di non rigenerare né alterare il logo. Questa ricostruzione nasce per avere un master vettoriale fedele all'originale, da approvare prima di usarlo al posto dell'asset raster.
+Le linee guida della Tavola Master dicono di non rigenerare né alterare il logo. Questa ricostruzione nasce per avere un master vettoriale fedele all'originale, approvato per essere usato al posto dell'asset raster.
