@@ -55,7 +55,11 @@ const S1=Math.sin,MOV={strategia:(n,s)=>{const c=s*.28%1,h=n==='prima'?Math.max(
  app:(n,s)=>{const j=['telefono','chiave','riquadri','barra'].indexOf(n);return[j?S1(s*.8+j)*.011:0,S1(s*1.15+j*1.15)*(j?.026:.014),S1(s*.7+j)*(j?.03:.014)]},
  adv:(n,s)=>{if(n!=='megafono')return[0,0,0];const c=s*.42%1,b=Math.exp(-c*5)*S1(c*34);return[b*.007,S1(s*1.1)*.013,S1(s*.8)*.022+b*.03]}};
 const muovi=(e,i,s,eta)=>{const n=e.s.match(/([a-z]+)-[wm]-([a-z0-9]+)\./);if(calm||!i||!n)return[0,0,0];const f=MOV[n[1]]?.(n[2],s)||[0,0,0],a=1-Math.pow(1-cl((eta-.35-i*.1)/1),3);return[f[0]*a,f[1]*a+(1-a)*.16,f[2]*a+(1-a)*(i%2?.1:-.1)]};
-const scena=(S,o)=>{gl.uniform1f(U.ia,small?5/9:16/9);gl.uniform1f(U.h,S.h);gl.uniform1f(U.dz,o.dz);gl.uniform1f(U.mr,o.mr);gl.uniform1f(U.er,o.er);S.L.forEach((e,i)=>{gl.bindTexture(gl.TEXTURE_2D,e.t);gl.uniform4f(U.r,...e.r);gl.uniform3f(U.M,...muovi(e,i,o.s,o.eta));
+/* sul telefono gli oggetti stanno sotto il logo: si abbassano di quanto serve, senza finire sul titolo */
+const abbassa=S=>{if(!small||S.w===innerWidth+'x'+innerHeight)return S.giu||0;const H=st.clientHeight,l=document.querySelector('header .logo')?.getBoundingClientRect(),b=l&&l.bottom>30?l.bottom:70,O=S.L.slice(1),y=v=>.5+(v-.5)*1.085,su=Math.min(...O.map(e=>y(e.r[1]))),fo=Math.max(...O.map(e=>y(e.r[1]+e.r[3])));
+ const ti=O.length&&sl.find(a=>O[0].s.includes('s-'+a.dataset.k)||O[0].s.includes(a.dataset.k+'-m'))?.querySelector('h2');let t=ti?0:H;for(let e=ti;e&&e!==st;e=e.offsetParent)t+=e.offsetTop;
+ S.w=innerWidth+'x'+innerHeight;return S.giu=Math.min(.1,Math.max(0,(b+8)/H+.02-su,Math.min((b+28)/H+.02-su,t/H-fo)))};
+const scena=(S,o)=>{const ab=abbassa(S);gl.uniform1f(U.ia,small?5/9:16/9);gl.uniform1f(U.h,S.h);gl.uniform1f(U.dz,o.dz);gl.uniform1f(U.mr,o.mr);gl.uniform1f(U.er,o.er);S.L.forEach((e,i)=>{gl.bindTexture(gl.TEXTURE_2D,e.t);gl.uniform4f(U.r,...e.r);{const m=muovi(e,i,o.s,o.eta);gl.uniform3f(U.M,m[0],m[1]+(i?ab:0),m[2])}
  const w=calm?0:Math.sin(o.s*1.1+i*1.7)*.5+.5;gl.uniform1f(U.m,e.m?e.m*w:0);gl.bindVertexArray(e.o);gl.drawElements(gl.TRIANGLES,e.n,gl.UNSIGNED_SHORT,0)})};
 const paint=now=>{const w=Math.round(st.clientWidth*q),h=Math.round(st.clientHeight*q);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  const show=cur||busy,A=busy?tex(from):null,B=tex(cur);cv.style.visibility=show&&z<.4?'visible':'hidden';if(!show||z>=.4||!U)return;

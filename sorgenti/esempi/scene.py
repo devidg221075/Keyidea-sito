@@ -266,15 +266,32 @@ def orafi_oro(c):
 def orafi_giallo():orafi_oro('#f6c65c')
 def orafi_bianco():orafi_oro('#e9eaee')
 def orafi_rosa():orafi_oro('#efae98')
+def tornio(P,m,loc,par=None,n=96):
+    # solido di rotazione da un profilo (raggio, altezza)
+    v=[(r*math.cos(2*math.pi*k/n),r*math.sin(2*math.pi*k/n),z) for r,z in P for k in range(n)];f=[(i*n+k,i*n+(k+1)%n,(i+1)*n+(k+1)%n,(i+1)*n+k) for i in range(len(P)-1) for k in range(n)]
+    me=bpy.data.meshes.new('to');me.from_pydata(v,[],f);me.materials.append(m);o=bpy.data.objects.new('to',me);S.collection.objects.link(o);o.location=loc;o.parent=par
+    for p in me.polygons:p.use_smooth=True
+    d=o.modifiers.new('s','SUBSURF');d.levels=d.render_levels=2;return o
 def artigianato_premium():
-    cyc('#8a0f52',.4);studio();cil(2.3,.12,'#5e0a3a',0,.3,0,.3);e=gr(-.55,.35,.12,10,1.15);v=mat('#2b0720',.6);w=mat('#f7d3b5',.9);rbox(1.7,1.7,.62,v,.06,loc=(0,0,.31),par=e);rbox(1.5,1.5,.1,w,.05,loc=(0,0,.6),par=e);q=empty((0,.85,.64),(rad(-72),0,0));q.parent=e;rbox(1.7,1.7,.3,v,.06,loc=(0,.0,.0),par=q) if 0 else None
-    q=empty((0,.86,.62),(rad(100),0,0));q.parent=e;slab(1.7,1.5,.22,.05,v,mat('#fff',.8,img='or_seta'),(0,.75,0),par=q,edge=.03)
-    o=ORO()
-    for a in(0,60,-60):toro(.42,.045,o,(-.55,.3,1.32),(rad(90),0,rad(a+10)))
-    pila('card1',1.15,.74,1.5,-.35,8,-12);bpy.context.view_layer.update();cil(.42,.36,'#ff9fc2',1.75,.75,.12);fregio(.3,.014,(1.75,.75,.8),(rad(82),0,rad(-14)))
-    cam((.15,-7.4,3.3),(.1,.2,.95),54,3.6,(-.4,.1,1.2))
-    for x in S.objects:
-        if x.name.startswith('s') and abs(x.location.x-1.5)<.05 and x.parent is None and x.location.y<0:x.location.z+=.12
+    cyc('#5a1fc0',.42);studio();cil(2.75,.14,'#2D0A5E',0,.15,0,.3);le=mat('#c98a4b',.5);
+    # sgabello di legno con il vaso di ceramica
+    cil(.72,.13,le,-1.15,.55,1.16,b=.05)
+    for k in range(3):
+        a=rad(90+k*120+18);tubo([(-1.15+.42*math.cos(a),.55+.42*math.sin(a),1.2),(-1.15+.55*math.cos(a),.55+.55*math.sin(a),.65),(-1.15+.68*math.cos(a),.55+.68*math.sin(a),.16)],.065,le)
+        b=a+rad(120);tubo([(-1.15+.59*math.cos(a),.55+.59*math.sin(a),.5),(-1.15+.59*math.cos(b),.55+.59*math.sin(b),.5)],.032,le)
+    sm=mat('#c1303f',.12,coat=1);cr=mat('#fff1e6',.35);z=1.29;V=[(.001,0),(.2,0),(.24,.03),(.36,.25),(.42,.5),(.37,.75),(.22,.95),(.15,1.06),(.16,1.16),(.25,1.28),(.22,1.285),(.12,1.15),(.11,1.05)]
+    tornio(V,cr,(-1.15,.55,z));tornio([(.425,.44),(.436,.5),(.385,.755),(.235,.958),(.165,1.06),(.175,1.16),(.268,1.295),(.215,1.3),(.112,1.15)],sm,(-1.15,.55,z))
+    for sg in(-1,1):tubo([(-1.15+sg*.15,.55,z+1.06),(-1.15+sg*.42,.55,z+1.12),(-1.15+sg*.5,.55,z+.9),(-1.15+sg*.38,.55,z+.7)],.04,sm)
+    # borsa in pelle
+    cu=mat('#b4562c',.45,coat=.25);cs=mat('#8f3a1c',.42,coat=.3);e=gr(.72,.1,.14,-14,1.12);rbox(1.35,.42,.95,cu,.09,loc=(0,0,.48),par=e);rbox(1.38,.06,.52,cs,.05,loc=(0,-.225,.72),par=e);rbox(1.38,.48,.07,cs,.035,loc=(0,0,.96),par=e)
+    tubo([(-.4,0,.95),(-.4,0,1.35),(-.2,0,1.62),(.2,0,1.62),(.4,0,1.35),(.4,0,.95)],.045,cs,par=e);o=ORO();cil(.1,.05,o,0,-.29,.48,rot=(rad(90),0,0),par=e)
+    for k in range(17):q=palla(.014,'#ffd9b0',0,0,0);q.parent=e;q.location=(-.6+k*.075,-.262,.5)
+    for sg in(-1,1):toro(.06,.018,o,(sg*.4,-.0,1.0),(rad(90),0,0),par=e)
+    # scatola, biglietti e cartellino con lo stesso marchio
+    scatola(1.0,.72,.62,'lu_scat','lu_scat',2.24,.7,-20,'#c1303f',.14)
+    fo('lu_tag',.42,.7,1.62,-1.02,.15,18,t=.02,rx=0);tubo([(1.53,-.75,.18),(1.5,-.5,.25),(1.3,-.32,.3),(1.2,-.3,.4)],.01,mat('#fff1e6',.7))
+    pila('lu_tag',.42,.7,-.35,-1.05,6,-24)
+    cam((.2,-7.6,3.2),(.05,.2,1.2),52,3.6,(0,.1,1.2))
 def aziende_manifatturiere():
     cyc(N,.4);studio();portatile('va_sito',-.9,.35,14,1.0);pan('va_totem',1.05,2.47,1.45,.95,-10,.26,'#ff5a1f');libro('cover1',1.35,-.85,.1,-14,s=.62);ruota(.42,16,.2,mat('#d9d2ea',.15,.95),(2.7,-.1,.42),(rad(90),0,rad(-26)));ruota(.26,12,.18,mat('#ff5a1f',.3,coat=1),(-2.75,-.75,.1));cam((.25,-7.8,2.8),(.15,.3,1.15),52,3.6,(0,.2,1.1))
 if __name__=='__main__':

@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="css/slide.css?v=102544ce">
 <link rel="stylesheet" href="css/testi.css?v=e3ee23e4">
 <script>if(location.hash==="#solo")document.documentElement.classList.add("solo")</script>
-<link rel="stylesheet" href="css/argomenti.css?v=40195fc6">
+<link rel="stylesheet" href="css/argomenti.css?v=a38eaa41">
 <link rel="canonical" href="https://www.keyidea.it/">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -195,7 +195,7 @@ void main(){
  c+=(h1(gl_FragCoord.xy+T)-.5)/140.;o=vec4(c,1);}`;
 if(gl){
  const mk=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x};
- const fai=F=>{const P=gl.createProgram();gl.attachShader(P,mk(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));gl.attachShader(P,mk(gl.FRAGMENT_SHADER,F));gl.linkProgram(P);return gl.getProgramParameter(P,gl.LINK_STATUS)?P:null},FN=window.KN?.fs(FS),PN=FN&&fai(FN),P=PN||fai(FS),festa=PN&&(gl.useProgram(P),KN.prepara(gl,P));gl.useProgram(P);gl.bindVertexArray(gl.createVertexArray());
+ const giu=()=>{const c=document.querySelector('#copy .aug,#copy h1');let y=0;for(let e=c;e;e=e.offsetParent)y+=e.offsetTop;return Math.min(.05,Math.max(0,(y/innerHeight-.456)*.3))};const fai=F=>{const P=gl.createProgram();gl.attachShader(P,mk(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));gl.attachShader(P,mk(gl.FRAGMENT_SHADER,F));gl.linkProgram(P);return gl.getProgramParameter(P,gl.LINK_STATUS)?P:null},FN=window.KN?.fs(FS),PN=FN&&fai(FN),P=PN||fai(FS),festa=PN&&(gl.useProgram(P),KN.prepara(gl,P));gl.useProgram(P);gl.bindVertexArray(gl.createVertexArray());
  const U=n=>gl.getUniformLocation(P,n),u={R:U('R'),M:U('M'),T:U('T'),Z:U('Z'),X:U('X'),Y:U('Y'),S:U('S'),A:U('A'),G:U('G'),B:U('B')};
  let q=Math.min(devicePixelRatio||1,1.3),mx=0,my=0,sx=0,sy=0,z=0,on=true,last=0,slow=0,t0=performance.now();
  const size=()=>{const w=cv.clientWidth*q|0,h=cv.clientHeight*q|0;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h)};
@@ -203,7 +203,7 @@ if(gl){
  const prog=()=>calm.matches?0:Math.min(1,Math.max(0,scrollY/(innerHeight*2.05)));
  const paint=now=>{if(window.KH?.coperta&&!window.KH.sfuma&&z<.01)return;size();const small=innerWidth<=800||innerHeight>=innerWidth;const e=z*z*(3-2*z);
   gl.uniform2f(u.R,cv.width,cv.height);gl.uniform2f(u.M,sx,sy);festa?.(now,calm.matches);gl.uniform1f(u.T,calm.matches?9:(now-t0)/1000+8);gl.uniform1f(u.Z,e);gl.uniform3f(u.A,...ang);gl.uniform1f(u.G,lit+pulse*.0);gl.uniform1f(u.B,beam);
-  const k=1-Math.min(1,e*1.9);gl.uniform1f(u.X,small?0:Math.min(.50,.232*innerWidth/innerHeight)*k);gl.uniform1f(u.Y,small?.245*k:.015*k);gl.uniform1f(u.S,small?1+1.05*k:1+.24*k);gl.drawArrays(gl.TRIANGLES,0,3)};
+  const k=1-Math.min(1,e*1.9);gl.uniform1f(u.X,small?0:Math.min(.50,.232*innerWidth/innerHeight)*k);gl.uniform1f(u.Y,small?(.245-giu())*k:.015*k);gl.uniform1f(u.S,small?1+1.05*k:1+.24*k);gl.drawArrays(gl.TRIANGLES,0,3)};
  /* combinatore: ogni scelta fa girare gli anelli a velocità diverse finché le tacche tornano in linea */
  const TAU=Math.PI*2,ang=calm.matches?[0,0,0]:[2.1,-1.5,2.9],spin=[1,-1,1];let from=ang.slice(),to=[TAU,-TAU,0],an=calm.matches?1:0,lit=calm.matches?1:.1,beam=calm.matches?1:0,pulse=0,idle=0,touched=false,si=0,drag=null;
  $('sv').innerHTML=S.map((s,i)=>`<button type="button" aria-current="${!i}">${s[0]}</button>`).join('');const sb=[...$('sv').children];
@@ -233,7 +233,7 @@ let lastY=0;const head=()=>{const y=40,h=$('hero').getBoundingClientRect(),z=scr
 addEventListener('scroll',head,{passive:true});head();
 }</script>
 <script src="js/scene.js?v=086a6032"></script>
-<script src="js/slide.js?v=8977f31d"></script>
+<script src="js/slide.js?v=8de14fcf"></script>
 
 <script src="js/menu.js?v=e354f65d" defer></script>
 <script src="js/feste-logo.js?v=80361aef" defer></script>

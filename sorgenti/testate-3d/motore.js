@@ -15,11 +15,15 @@ const K={T,PI,C,cl,sm,mat,met,luce,vetro,mesh,
  at:(o,p,r,s)=>{if(p)o.position.set(...p);if(r)o.rotation.set(...r);if(s)o.scale.setScalar(s);return o},
  box:(w,h,d,m,p,r,q=.06)=>mesh(new RoundedBoxGeometry(w,h,d,4,Math.min(q,w/2.01,h/2.01,d/2.01)),m,p,r),
  cyl:(a,b,h,m,p,r,n=64)=>{const e=Math.min(.035,h/4),q=[];q.push(new T.Vector2(0,-h/2));for(let i=0;i<=4;i++){const t=i/4*PI/2;q.push(new T.Vector2(Math.max(0,b-e+Math.sin(t)*e),-h/2+e-Math.cos(t)*e))}for(let i=0;i<=4;i++){const t=i/4*PI/2;q.push(new T.Vector2(Math.max(0,a-e+Math.cos(t)*e),h/2-e+Math.sin(t)*e))}q.push(new T.Vector2(0,h/2));return mesh(new T.LatheGeometry(q,n),m,p,r)},
- sph:(r,m,p)=>mesh(new T.SphereGeometry(r,48,32),m,p),
- tor:(R,r,m,p,q,a=PI*2)=>mesh(new T.TorusGeometry(R,r,20,96,a),m,p,q),
+ sph:(r,m,p,n=48)=>mesh(new T.SphereGeometry(r,n,Math.round(n/1.5)),m,p),
+ tor:(R,r,m,p,q,a=PI*2,n=96)=>mesh(new T.TorusGeometry(R,r,n<96?10:20,n,a),m,p,q),
  tubo:(P,r,m,n=90,cl=false)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P.map(p=>new T.Vector3(...p)),cl),n,r,14,cl),m),
  giro:(P,m,p,r)=>mesh(new T.LatheGeometry(P.map(a=>new T.Vector2(...a)),72),m,p,r),
  forma:(f,d,m,p,r,b=.04)=>{const s=new T.Shape;f(s);const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:4,curveSegments:32});g.translate(0,0,-d/2);return mesh(g,m,p,r)},
+ // un oggetto che si muove tutto insieme diventa una maglia per materiale: molte meno chiamate alla scheda grafica
+ fondi:o=>{o.updateMatrixWorld(true);const inv=o.matrixWorld.clone().invert(),M=new Map;o.traverse(e=>{if(!e.isMesh)return;const c=e.geometry.index?e.geometry.toNonIndexed():e.geometry.clone();c.applyMatrix4(inv.clone().multiply(e.matrixWorld));const k=e.material;M.has(k)||M.set(k,{e,L:[]});M.get(k).L.push(c)});
+  const r=new T.Group;for(const[mat,{e,L}]of M){const G=new T.BufferGeometry;for(const[n,d]of[['position',3],['normal',3],['uv',2]]){const A=new Float32Array(L.reduce((a,c)=>a+c.attributes.position.count,0)*d);let p=0;for(const c of L){const b=c.attributes[n];if(b)A.set(b.array,p);p+=c.attributes.position.count*d}G.setAttribute(n,new T.BufferAttribute(A,d))}
+   const q=new T.Mesh(G,mat);q.castShadow=e.castShadow;q.receiveShadow=e.receiveShadow;r.add(q)}return r},
  serr:(s,k=1,y=0)=>{const a=.42;s.moveTo(-.36*k,(-.95)*k+y);s.lineTo(.36*k,-.95*k+y);s.lineTo(.17*k,.05*k+y);s.absarc(0,.4*k+y,.4*k,-PI/2+a,PI*1.5-a,false);s.lineTo(-.36*k,-.95*k+y)},
  dis:(w,h,f,o={})=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const x=c.getContext('2d'),go=()=>{x.clearRect(0,0,w,h);f(x,w,h);t.needsUpdate=true};go();document.fonts?.load('700 40px Manrope').then(go).catch(()=>{});const m=new T.MeshPhysicalMaterial({map:t,roughness:.45,clearcoat:.4,...o});m.ridis=g=>{f=g||f;go()};return m},
  piano:(w,h,m,p,r)=>mesh(new T.PlaneGeometry(w,h),m,p,r)};
@@ -54,11 +58,18 @@ export function avvia(el){
  const f=SC[D.scena](int,K)||(()=>{});
  f(+D.t||2.6,{x:0,y:0,e:1});const bb=new T.Box3().setFromObject(int),sz=bb.getSize(new T.Vector3),ce=bb.getCenter(new T.Vector3),k0=Math.min(3.3/Math.max(sz.x,.1),2.95/Math.max(sz.y,.1));int.position.sub(ce.multiplyScalar(1));const tz=new T.Group;tz.add(int);ogg.add(tz);tz.scale.setScalar(k0);
  const poggia=D.poggia!=='0',yb=poggia?-1.62+sz.y*k0/2:-.05;
- let W,H,pic,mx=0,my=0,x=0,y=0,vis=true,t0=0,via=0;
- const mis=()=>{const st=cv.parentNode;W=st.clientWidth;H=st.clientHeight;pic=W<=800;R.setPixelRatio(Math.min(devicePixelRatio,foto?2:pic?1.75:1.8));R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();leggi()};
+ // la scena sta tutta tra il menu e il titolo: qui si misura lo spazio libero e si scelgono distanza e altezza
+ const lx=sz.x*k0,cima=yb+sz.y*k0/2+.08,tt=Math.tan(PI/12),vv=new T.Vector3;let W,H,pic,A=116,lon=11.3,giu=0,mx=0,my=0,x=0,y=0,vis=true,t0=0,via=0;
+ const mis=()=>{const st=cv.parentNode;W=st.clientWidth;H=st.clientHeight;pic=W<=800&&!(H<=500&&W>=560);R.setPixelRatio(Math.min(devicePixelRatio,foto?2:pic?1.75:1.8));R.setSize(W,H,false);cam.aspect=W/H;cam.clearViewOffset();cam.updateProjectionMatrix();if(!foto)spazio();leggi()};
+ const spazio=()=>{giu=0;lon=Math.max(11.3,11.3*1.62/cam.aspect);
+  const q=(document.querySelector('nav[aria-label=Percorso]')||document.querySelector('header'))?.getBoundingClientRect().bottom||0;if(q>50&&q<200)A=q+(pic?14:6);
+  const B=pic?Math.max(A+190,Math.min(H*.86,tx?tx.offsetTop-20:H*.6)):H-16,px=(y,z)=>(1-vv.set(0,y,z).project(cam).y)/2*H;
+  const prova=d=>{cam.position.set(0,.35+(pic?-.1:.5),d);cam.lookAt(0,pic?-.1:.5,-2.35);cam.updateMatrixWorld();return[pic?Math.min(px(cima,.3),px(1.74,-2.35)+6):px(3.5,-2.4),px(-1.86,2)]};
+  if(pic)lon=Math.max(9.4,Math.max(lx,2.35)*1.07/(2*tt*cam.aspect)+.3);let r=prova(lon);for(let i=0;i<60&&r[1]-r[0]>B-A;i++)r=prova(lon*=1.02);
+  const libero=B-A-(r[1]-r[0]);giu=A+libero*(pic?.6:.5)-r[0]};
  const quadro=now=>{const t=foto||fermo?(+D.t||2.6):(now-t0)/1000+.8,e=foto||fermo?1:cl(t/2),en=1-Math.pow(1-e,4);x+=(mx-x)*.06;y+=(my-y)*.06;const p=fermo?0:scr,z=sm(0,1,p);
   // inquadratura: oggetto a destra (sopra, sul telefono); scorrendo si entra nella serratura
-  const dist=foto?10.2:pic?(H<720?11.2:9.9)*Math.max(1,.62/(W/H)):Math.max(11.3,11.3*1.62/(W/H)),ox=foto?0:pic?0:-dist*Math.tan(PI/12)*cam.aspect*.44,oy=foto?.24:pic?-dist*(H<720?.158:.118):.5;
+  const dist=foto?10.2:lon,ox=foto?0:pic?0:-dist*Math.tan(PI/12)*cam.aspect*.44,oy=foto?.24:pic?-.1:.5;if(giu)cam.setViewOffset(W,H,0,-giu*(1-sm(0,1,p)),W,H);
   const zf=-2.35,a=z;cam.position.set(ox*(1-a)+x*.55*(1-a),(.35+oy)*(1-a)+.55*a-y*.35*(1-a),dist*(1-a)+(zf+.25)*a);cam.lookAt(ox*(1-a),oy*(1-a)+.55*a,zf-3*a);
   ogg.position.set(x*-.12+z*-.4,yb+(1-en)*.55-z*2.6,0);ogg.scale.setScalar(.82+.18*en);ogg.rotation.set(y*.1+z*.6,(1-en)*-1.5+x*.3,0);if(!poggia)ogg.position.y+=Math.sin(t*1.1)*.06;
   f(t,{x,y,e:en});raggio.material.color.set('#fff1f9').lerp(new T.Color('#FFF7FB'),z);R.render(S,cam)};
