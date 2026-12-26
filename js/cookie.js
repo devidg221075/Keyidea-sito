@@ -1,4 +1,4 @@
-/* Preferenze cookie. Per attivare le statistiche scrivi qui il codice di Google Analytics 4, per esempio G-ABC1234567. */
+/* Preferenze cookie. Per attivare le statistiche scrivi qui il codice di Google Analytics 4, per esempio G-ABC1234567. Finché è vuoto l'avviso non compare: non c'è niente da autorizzare. */
 const GA4='';
 (()=>{const K='keyidea-cookie',VER=1,GIORNI=180,$=s=>document.querySelector(s);let mem=null,tag=false,da=null;
 const leggi=()=>{try{const c=JSON.parse(localStorage.getItem(K));if(c&&c.v===VER&&Date.now()-c.d<GIORNI*864e5)return c}catch{}return mem};
@@ -17,6 +17,6 @@ const apri=e=>{da=e;$('#menu')?.open&&$('#menu').close();d.querySelector('#cks')
 [b,d].forEach(x=>x.addEventListener('click',e=>{const t=e.target.closest('[data-c]')?.dataset.c;if(t==='si')salva(true);if(t==='no')salva(false);if(t==='salva')salva(d.querySelector('#cks').checked);if(t==='scegli')apri(e.target);if(t==='chiudi'||e.target===d)d.close()}));
 {const k=document.querySelector('.skip');k?k.after(b):document.body.prepend(b)}document.body.append(d);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-cookie]');if(t)apri(t)});
-const c=leggi();if(c)applica(c);else b.hidden=false;stato();
+const c=leggi();if(c)applica(c);else if(GA4)b.hidden=false;stato();
 const nc=$('[data-nonconta]');if(nc){const Q='keyidea-non-contare',leggi=()=>{try{return localStorage.getItem(Q)==='1'}catch{return false}},scrivi=()=>{nc.textContent=leggi()?'Torna a contarle':'Non contare le mie visite'};scrivi();nc.addEventListener('click',()=>{try{leggi()?localStorage.removeItem(Q):localStorage.setItem(Q,'1')}catch{}scrivi();$('#nc').textContent=leggi()?'Fatto: da questo browser non contiamo più le visite.':'Fatto: le visite da questo browser tornano nel conteggio.'})}
 })();
