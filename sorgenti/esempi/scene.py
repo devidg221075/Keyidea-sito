@@ -204,6 +204,68 @@ def montaggio_video():
     for x in(-.62,.62):
         q=empty((x,0,.48),(0,rad(90),0));q.parent=e;cil(.32,.22,'#2D0A5E',0,0,-.11,par=q);toro(.26,.09,mat('#ffc94d',.6),(0,0,-.1 if x>0 else .1),par=q)
     palla(.17,'#ffc94d',1.35,-1.05);cam((.3,-7.4,3.0),(.2,.35,1.05),54,3.4,(0,.4,1.2))
+def catena(P,passo,R_,r,m,ciclo=False):
+    # maglie vere: una distesa e una di taglio, lungo una curva
+    import numpy as np
+    P=[Vector(p) for p in P];Q=[]
+    for i in range(len(P)-1):
+        a=P[max(i-1,0)];b=P[i];c=P[i+1];d=P[min(i+2,len(P)-1)]
+        for k in range(40):
+            t=k/40;Q.append(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3))
+    d=0;l=0;n=0
+    for i in range(1,len(Q)):
+        d+=(Q[i]-Q[i-1]).length
+        if d-l>=passo:
+            l=d;t=(Q[i]-Q[i-1]).normalized();o=toro(R_,r,m,Q[i],(rad(18) if n%2==0 else rad(72),0,math.atan2(t.y,t.x)),(1.45,1,1));n+=1
+def aziende_orafe():
+    piatto('#4a1690',(0,-4.6,5.6),(0,-.1,.05));aperto('or_cat1','or_cat2',-.55,.05,6,1.0);libro('or_cartella',2.25,.55,.09,-12,s=.78,dorso='#2b0720');o=ORO()
+    catena([(-3.6,-1.0,.09),(-2.9,-1.5,.09),(-2.2,-1.72,.09),(-1.2,-1.75,.09),(-.2,-1.62,.09),(.7,-1.78,.09),(1.5,-1.5,.09),(2.2,-1.2,.09),(2.9,-1.35,.09),(3.7,-1.0,.09)],.15,.082,.026,o)
+    toro(.27,.055,o,(2.0,.45,.36),(rad(62),0,rad(20)));fregio(.3,.015,(1.75,-.98,.1),(rad(14),0,0))
+def orafi_sito():
+    cyc('#c2307c',.42);studio();portatile('or_sito',-.6,.2,9,1.12);telefono('or_tel',1.98,-.5,1.17,80,-15,.72,'#2b0720');cam((.1,-7.4,2.9),(.2,.3,1.05),53,3.5,(.3,.2,1.2))
+def orafi_astucci():
+    cyc('#5a1fc0',.42);studio();cil(2.75,.14,'#2D0A5E',0,.15,0,.3);v=mat('#2b0720',.55);w=mat('#f7d3b5',.9);o=ORO()
+    scatola(1.55,.7,2.1,'or_cartella','or_seta',-1.45,.75,12,'#2b0720',.14)
+    for y in(-.18,.18):
+        e=gr(-1.45,.75,2.22,12);tubo([(-.35,y,0),(-.34,y,.35),(-.2,y,.66),(.2,y,.66),(.34,y,.35),(.35,y,0)],.022,o,par=e)
+    e=gr(.45,.55,.14,-6);rbox(1.35,1.35,.5,v,.05,loc=(0,0,.25),par=e);rbox(1.18,1.18,.1,w,.04,loc=(0,0,.48),par=e);q=empty((0,.68,.5),(rad(100),0,0));q.parent=e;slab(1.35,1.2,.18,.05,v,mat('#fff',.8,img='or_seta'),(0,.6,0),par=q,edge=.03)
+    bpy.context.view_layer.update();toro(.33,.055,o,(.45,.5,1.0),(rad(84),0,rad(18)));gemma((.45,.5,1.4),.17,o)
+    e=gr(1.55,-.72,.14,-16);rbox(2.0,.62,.3,v,.05,loc=(0,0,.15),par=e);rbox(1.84,.48,.06,w,.03,loc=(0,0,.29),par=e);bpy.context.view_layer.update()
+    a=rad(-16);catena([(1.55+u*math.cos(a)-h*math.sin(a),-.72+u*math.sin(a)+h*math.cos(a),.5) for u,h in((-.8,0),(-.5,.08),(-.15,-.06),(.2,.07),(.5,-.05),(.8,.02))],.115,.063,.02,o)
+    cam((.2,-8.2,3.5),(.05,.2,1.3),51,3.4,(.3,.1,1.0))
+def gemma(p,r,o,c='#ff2e91'):
+    # pietra sfaccettata con quattro griffe
+    n=12;v=[(0,0,-r*.95)]+[(r*math.cos(2*math.pi*i/n),r*math.sin(2*math.pi*i/n),0) for i in range(n)]+[(r*.58*math.cos(2*math.pi*(i+.5)/n),r*.58*math.sin(2*math.pi*(i+.5)/n),r*.36) for i in range(n)]
+    f=[(0,1+(i+1)%n,1+i) for i in range(n)]+[(1+i,1+(i+1)%n,13+i) for i in range(n)]+[(1+(i+1)%n,13+(i+1)%n,13+i) for i in range(n)]+[tuple(range(13,13+n))]
+    me=bpy.data.meshes.new('ge');me.from_pydata(v,[],f);me.materials.append(mat(c,.04,0,1));g=bpy.data.objects.new('ge',me);S.collection.objects.link(g);g.location=p
+    for i in range(4):
+        a=math.pi/4+i*math.pi/2;tubo([(p[0]+.12*r*math.cos(a),p[1]+.12*r*math.sin(a),p[2]-r*1.15),(p[0]+.8*r*math.cos(a),p[1]+.8*r*math.sin(a),p[2]-r*.5),(p[0]+1.05*r*math.cos(a),p[1]+1.05*r*math.sin(a),p[2]+r*.12)],r*.09,o);palla(r*.12,o,p[0]+1.03*r*math.cos(a),p[1]+1.03*r*math.sin(a),p[2]+r*.13)
+def orafi_stand():
+    rbox(40,40,.2,mat('#3a0f86',.3),.01,loc=(0,6,-.1));bg.inputs[1].default_value=.7;area((-6,-5,7),(0,0,1),4,800,'#ffd9ec');area((7,-3,4),(0,0,1),3,420,'#FF2E91');area((-7,3,3),(0,0,1),3,420,'#7A00FF')
+    rbox(6.4,3.6,.12,mat('#8a0f52',.4),.02,loc=(0,.6,.06));rbox(6.2,.2,3.0,mat('#2b0720',.5),.02,loc=(0,2.25,1.62));slab(6.1,2.8,.01,.002,BIA(),mat('#fff',.45,img='or_stand'),(0,2.14,1.62),(rad(90),0,0));rbox(.2,2.4,3.0,mat('#f7d3b5',.5),.02,loc=(-3.05,1.1,1.62));o=ORO();ve=mat('#ffffff',.02,0,0,trans=1)
+    for i,x in enumerate((-2.1,-.75,.6)):
+        rbox(.8,.8,.95,mat('#fffaf4',.35),.03,loc=(x,.0,.6));rbox(.84,.84,.05,mat('#2b0720',.4),.02,loc=(x,0,1.09));rbox(.74,.74,.7,ve,.01,2,loc=(x,0,1.47))
+        if i==0:toro(.19,.04,o,(x,0,1.36),(rad(84),0,rad(20)));gemma((x,0,1.6),.1,o)
+        elif i==1:cil(.16,.12,'#ff9fc2',x,0,1.12);fregio(.2,.011,(x,0,1.46),(rad(84),0,rad(-10)))
+        else:
+            for a in(0,60,-60):toro(.2,.025,o,(x,0,1.36),(rad(90),0,rad(a+10)))
+    rbox(1.7,.6,1.0,mat('#fffaf4',.35),.05,loc=(2.1,-.35,.62));rbox(1.8,.7,.07,mat('#8a0f52',.3),.03,loc=(2.1,-.35,1.15));libro('or_cartella',1.8,-.35,1.21,10,.05,s=.2);libro('or_cartella',2.35,-.3,1.21,-8,.05,s=.2)
+    rbox(6.4,.12,.12,mat('#2b0720',.4),.02,loc=(0,-1.1,3.2))
+    for x in(-3.1,3.1):rbox(.12,.12,3.2,mat('#2b0720',.4),.02,loc=(x,-1.1,1.6))
+    for x in(-2,0,2):palla(.09,'#fff1c9',x,-1.1,3.08);faro(x,-1.0,3.05,(x,1.4,1.4),90,s=.4)
+    cam((1.6,-9.2,2.6),(-.05,.5,1.5),51)
+def orafi_marchio():
+    piatto('#f3b899',(0,-4.4,5.4),(0,-.05,.05));o=ORO();cil(1.12,.16,o,-1.2,.1,.02,b=.05);toro(.98,.025,o,(-1.2,.1,.185));fregio(.78,.02,(-1.2,.1,.19),m=mat('#7a2b10',.35,.9));toro(.2,.05,o,(-1.2,1.33,.1),(0,0,0))
+    catena([(-1.2,1.5,.1),(-.5,1.72,.1),(.4,1.45,.1),(1.1,1.62,.1),(1.9,1.35,.1),(2.7,1.6,.1),(3.8,1.3,.1)],.15,.082,.026,o);catena([(-1.35,1.5,.1),(-2.0,1.75,.1),(-2.8,1.4,.1),(-3.8,1.6,.1)],.15,.082,.026,o)
+    fo('or_tag',1.2,2.0,1.45,-.25,.06,-14,t=.03);tubo([(1.21,.52,.1),(1.0,.95,.16),(.75,1.2,.2),(.72,1.52,.22),(.95,1.55,.2),(1.12,1.1,.16),(1.26,.54,.1)],.014,mat('#2b0720',.6))
+def orafi_oro(c):
+    cyc('#fbe9e2',.5);studio();bg.inputs[0].default_value=lin('#fff1ea');bg.inputs[1].default_value=.55;area((0,-7,3),(0,0,1.4),5,150,'#fff6ee');area((-4,-1,6),(0,0,1.4),3,260,'#fffaf4');cil(1.7,.2,'#5a1fc0',0,.15,0,.3);cil(1.25,.14,'#2D0A5E',0,.15,.2,.35);o=mat(c,.16,1);toro(.92,.13,o,(0,.15,1.38),(rad(88),0,rad(24)));gemma((0,.15,2.62),.4,o)
+    for i in range(3):
+        for s in(-1,1):a=rad(90-s*(21+i*11));palla(.062,mat('#fff4fb',.05,0,1),.92*math.cos(a)*math.cos(rad(24))+.13*math.sin(rad(24))*.9,.15+.92*math.cos(a)*math.sin(rad(24))-.13*math.cos(rad(24))*.9,1.38+.92*math.sin(a))
+    cam((.1,-7.4,2.9),(0,.15,1.55),58,3.4,(0,.1,1.8))
+def orafi_giallo():orafi_oro('#f6c65c')
+def orafi_bianco():orafi_oro('#e9eaee')
+def orafi_rosa():orafi_oro('#efae98')
 def artigianato_premium():
     cyc('#8a0f52',.4);studio();cil(2.3,.12,'#5e0a3a',0,.3,0,.3);e=gr(-.55,.35,.12,10,1.15);v=mat('#2b0720',.6);w=mat('#f7d3b5',.9);rbox(1.7,1.7,.62,v,.06,loc=(0,0,.31),par=e);rbox(1.5,1.5,.1,w,.05,loc=(0,0,.6),par=e);q=empty((0,.85,.64),(rad(-72),0,0));q.parent=e;rbox(1.7,1.7,.3,v,.06,loc=(0,.0,.0),par=q) if 0 else None
     q=empty((0,.86,.62),(rad(100),0,0));q.parent=e;slab(1.7,1.5,.22,.05,v,mat('#fff',.8,img='or_seta'),(0,.75,0),par=q,edge=.03)

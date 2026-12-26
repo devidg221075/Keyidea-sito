@@ -97,7 +97,7 @@ def fregio(R_,r,loc,rot=(0,0,0),par=None,m=None):
         c.materials.append(m);o=bpy.data.objects.new('c',c);S.collection.objects.link(o);o.parent=e
     return e
 def palla(r,c,x,y,z=None,ro=.2,metal=0):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r,segments=64,ring_count=32,location=(x,y,r if z is None else z));o=bpy.context.object;o.data.materials.append(mat(c,ro,metal,coat=1));bpy.ops.object.shade_smooth();return o
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r,segments=64,ring_count=32,location=(x,y,r if z is None else z));o=bpy.context.object;o.data.materials.append(c if not isinstance(c,str) else mat(c,ro,metal,coat=1));bpy.ops.object.shade_smooth();return o
 def cil(r,h,c,x,y,z=0,ro=.35,rot=(0,0,0),metal=0,b=.03,par=None):
     bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=h,vertices=128,location=(x,y,z+h/2),rotation=rot);o=bpy.context.object;o.data.materials.append(c if not isinstance(c,str) else mat(c,ro,metal,coat=.4));m=o.modifiers.new('b','BEVEL');m.width=min(b,h*.3);m.segments=4;m.limit_method='ANGLE';bpy.ops.object.shade_smooth_by_angle(angle=rad(40));o.parent=par;return o
 def tubo(P,r,m,ciclo=False,par=None):

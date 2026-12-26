@@ -42,5 +42,6 @@ brand-fiction-web-tv|Solamé|olio e vino|Sei episodi su una famiglia e la sua vi
 documentario-aziendale|Orvena|laboratorio orafo|Un documentario in bottega: poche parole, le mani in primo piano, il rumore del metallo.|Documentario Orvena «Cerchi d’oro» su uno schermo, con ciak e anello dorato
 grafica-3d|Valdis|meccanica di precisione|Un gruppo di ingranaggi aperto a mezz’aria: si vede quello che nella macchina resta chiuso.|Ingranaggi Valdis in 3D separati lungo lo stesso albero
 montaggio-video|Notti di luce|festival estivo|Dodici serate, ore di riprese, un minuto e mezzo di film. Il ritmo si decide qui.|Montaggio del video Notti di luce su un computer portatile con cuffie
+aziende-orafe|Orvena|laboratorio orafo|Ogni pezzo ha codice, peso e misure. Il prezzo non c’è: sta nel listino, che cambia quando cambia il metallo.|Catalogo di gioielli Orvena aperto, con una catena d’oro, un anello e la copertina accanto
 artigianato-premium|Orvena|laboratorio orafo|L’astuccio si apre lentamente e la seta porta lo stesso segno del gioiello: la qualità comincia prima.|Astuccio aperto con un gioiello Orvena, biglietti da visita e marchio dorato
 aziende-manifatturiere|Valdis|meccanica di precisione|Sito, catalogo e totem con la stessa voce: chi ti trova online ti riconosce in fiera.|Sito, catalogo e totem Valdis con ingranaggi in metallo

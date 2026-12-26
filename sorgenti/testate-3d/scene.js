@@ -141,6 +141,16 @@ S['artigianato-premium']=(g,K)=>{const P=Math.PI,m=K.met('gi'),o=K.g();o.add(K.t
  const q=K.g(ge(.34,.56,.2,'ro',.3),ge(.56,.02,.6,'fu',-.1));q.position.y=1.52;o.add(q);for(let i=0;i<5;i++){const a=i/5*2*P;o.add(K.tubo([[.16*co(a),1.05,.16*s(a)],[.4*co(a),1.32,.4*s(a)],[.56*co(a),1.72,.56*s(a)]],.04,m,24),K.sph(.06,m,[.55*co(a),1.75,.55*s(a)]))}g.add(o);
  g.add(K.cyl(1.15,1.3,.34,'nt',[0,-1.42,0]),K.cyl(1.02,1.02,.12,'mg',[0,-1.2,0]));const B=[...Array(9)].map((_,i)=>{const e=K.forma(p=>{const n=4;for(let k=0;k<n*2;k++){const r=k%2?.035:.14,a=k*P/n;p[k?'lineTo':'moveTo'](r*co(a),r*s(a))}p.closePath()},.02,i%2?'bi':'gi',0,0,.008);g.add(e);return e});
  return t=>{o.rotation.y=-.5+t*.5;B.forEach((e,i)=>{const a=i*2.4,r=1.25+.35*s(i*5);e.position.set(r*co(a),.55+1.25*s(i*1.7+.4),r*s(a)*.7);e.scale.setScalar(Math.max(.001,s(t*1.5+i*1.1)));e.rotation.z=t*.4})}};
+S['aziende-orafe']=(g,K)=>{const P=Math.PI,m=K.mat('gi',{metalness:.55,roughness:.26,clearcoat:.6,envMapIntensity:1.25}),T=K.T,o=K.g(),pe=K.g();g.add(o);
+ const V=[[-1.6,1.2,-.1],[-1.2,.72,.05],[-.55,.38,.14],[0,.3,.16],[.55,.38,.14],[1.2,.72,.05],[1.6,1.2,-.1]],cu=new T.CatmullRomCurve3(V.map(p=>new T.Vector3(...p))),N=23,an=[];
+ for(let i=0;i<N;i++){const p=cu.getPointAt(i/(N-1)),d=cu.getTangentAt(i/(N-1)),q=K.g(),l=K.tor(.105,.034,m);l.scale.set(1.5,1,1);q.add(l);l.rotation.x=i%2?P/2:0;q.position.copy(p);q.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),d);o.add(q);an.push([q,p.clone(),i])}
+ const cor=K.forma(f=>{K.serr(f,1.02,-.05);const h=new T.Path;K.serr(h,.74,.02);f.holes.push(h)},.16,m,[0,0,0],0,.05);
+ const ge=(a,b,h,y)=>{const G=new T.CylinderGeometry(a,b,h,12,1).toNonIndexed();G.computeVertexNormals();return K.mesh(G,K.mat('fu',{flatShading:true,roughness:.05,clearcoat:1,envMapIntensity:1.9}),[0,y,0])};
+ const ge_=K.g(ge(.15,.265,.09,.045),ge(.265,.03,.24,-.12));ge_.rotation.x=P/2;ge_.position.set(0,.37,.1);
+ const pic=[...Array(5)].map((_,i)=>K.sph(.052-.005*i,K.mat(i%2?'bi':'ro',{roughness:.05,clearcoat:1,envMapIntensity:1.7}),[0,-.02-i*.145,.03]));
+ const as=K.tor(.13,.042,m,[0,.98,.02],[0,P/2,0]);pe.add(cor,ge_,...pic,as,K.tor(.285,.03,m,[0,.37,.06]));pe.children.forEach(c=>c.position.y-=1.1);const gi=K.g(pe);gi.position.set(0,.3,.16);gi.scale.setScalar(1.5);o.add(gi);
+ const st=[...Array(8)].map((_,i)=>{const e=K.forma(p=>{const n=4;for(let k=0;k<n*2;k++){const r=k%2?.03:.13,a=k*P/n;p[k?'lineTo':'moveTo'](r*co(a),r*s(a))}p.closePath()},.02,i%2?'bi':'gi',0,0,.008);g.add(e);return e});
+ return t=>{const w=s(t*1.1)*.07;gi.rotation.z=w;gi.rotation.y=s(t*.7)*.55;an.forEach(([q,p,i])=>{const k=1-ab(i/(N-1)-.5)*2;q.position.set(p.x-w*.25*k,p.y,p.z+s(t*1.3+i*.3)*.012*k)});o.rotation.y=s(t*.35)*.12;st.forEach((e,i)=>{const a=i*2.4,r=1.05+.4*s(i*5);e.position.set(r*co(a),-.15+1.05*s(i*1.7+.4),.35+.3*s(a));e.scale.setScalar(Math.max(.001,s(t*1.5+i*1.1)));e.rotation.z=t*.4})}};
 S['prezzi']=(g,K)=>{const A0=0,DR=1;const P=Math.PI,m=K.met('gi'),o=K.g();g.add(o);
  o.add(K.box(2.5,2.15,.95,'vi',[0,-.75,0],0,.22),K.box(2.12,.86,.1,'sc',[0,-.28,.46],0,.08));
  const ar=K.tubo([[-.78,-.1,0],[-.78,.75,0],[-.72,1.15,0],[-.4,1.52,0],[0,1.64,0],[.4,1.52,0],[.72,1.15,0],[.78,.75,0],[.78,-.1,0]],.16,m,90);o.add(ar);

@@ -71,6 +71,9 @@ header.aperta{background:var(--notte)}header.aperta.light{background:#FFF7FB}hea
 @media(max-width:800px){.due{grid-template-columns:minmax(0,1fr)}.due a{border-radius:24px}}
 @media(min-width:1100px){.pas ol:has(>li:nth-child(5)):not(:has(>li:nth-child(6))){grid-template-columns:repeat(5,minmax(0,1fr))}}
 .pas.pro ol>li::before{content:'';background:#fff;border-radius:0;width:26px;height:40px;clip-path:path('M13 0a10.500 10.500 0 0 1 5.200 19.600L23 40H3L7.800 19.600A10.500 10.500 0 0 1 13 0Z');justify-self:start}
+
+@media(min-width:1100px){.due:has(>a:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}.due:has(>a:nth-child(3)) h3{font-size:clamp(26px,2.3vw,40px)}.due:has(>a:nth-child(3)) a>div{padding:clamp(24px,2.1vw,38px) clamp(22px,2.1vw,38px) 0}}
+@media(min-width:801px) and (max-width:1099px){.due>a:nth-child(3):last-child{grid-column:1/-1;grid-template-columns:1fr 1fr;align-items:center}.due>a:nth-child(3):last-child>div{padding-bottom:clamp(24px,2.8vw,46px)}}
 /* ---------- quanto costa ---------- */
 .qc{padding-bottom:clamp(60px,8vw,130px)}.qc a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr);align-items:center;border-radius:32px;overflow:hidden;color:#fff;text-decoration:none;background:linear-gradient(105deg,#D4008F,#7A00FF 62%,#4a10c4)}
 .qc div{padding:clamp(28px,4.4vw,76px);display:grid;gap:18px;justify-items:start}.qc h2{font-size:clamp(42px,6vw,100px)}.qc p{font-size:clamp(18px,1.4vw,21px);line-height:1.5;max-width:26em}.qc span{font:700 17px Manrope,sans-serif;text-decoration:underline;text-underline-offset:6px}
