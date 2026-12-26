@@ -2,6 +2,7 @@
 
 DirectoryIndex index.html
 ErrorDocument 404 /404.html
+ErrorDocument 410 /404.html
 
 <IfModule mod_mime.c>
   AddDefaultCharset UTF-8
@@ -11,6 +12,7 @@ ErrorDocument 404 /404.html
   AddType font/woff2 .woff2
   AddType image/x-icon .ico
   AddType application/manifest+json .webmanifest
+  AddType video/mp4 .mp4
 </IfModule>
 
 <IfModule mod_rewrite.c>
@@ -21,9 +23,36 @@ ErrorDocument 404 /404.html
   # RewriteCond %{HTTPS} !=on
   # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Indirizzi del sito precedente: chi arriva da Google o da un vecchio collegamento trova la pagina giusta
+  RewriteCond %{QUERY_STRING} ^(page_id|p|cat|m|author|attachment_id)=[0-9]+
+  RewriteRule ^$ /? [R=301,L]
+  RewriteRule ^cookie-policy-ue/?$ /cookie.html [R=301,L]
+  RewriteRule ^dichiarazione-sulla-privacy-ue/?$ /privacy.html [R=301,L]
+  RewriteRule ^disconoscimento/?$ /note-legali.html [R=301,L]
+  RewriteRule ^services/?$ /servizi.html [R=301,L]
+  RewriteRule ^(projects|case-studies)/?$ /progetti.html [R=301,L]
+  RewriteRule ^team/?$ /chi-siamo.html [R=301,L]
+  RewriteRule ^(la-nostra-)?filosofia/?$ /perche-keyidea.html [R=301,L]
+  RewriteRule ^il-nostro-metodo/?$ /metodo.html [R=301,L]
+  RewriteRule ^grafica(-e)?(-stampa)?/?$ /stampa-allestimenti.html [R=301,L]
+  RewriteRule ^web-design/?$ /siti-web.html [R=301,L]
+  # Pagine dimostrative del vecchio tema, mai state di Keyidea: "non esistono più", così Google le toglie prima
+  RewriteRule ^(services|projects|case-studies|team|careers|category|tag|author)(/|$) - [G,L]
+  RewriteRule ^neuros_ - [G,L]
+  RewriteRule ^(ai-and-robotics-advancing-automation-and-human-robot-collaboration|demystifying-machine-learning-understanding-the-basics|ethical-considerations-in-artificial-intelligence-building-responsible-ai-systems|exploring-deep-learning-unleashing-the-power-of-neural-networks|how-can-i-get-started-with-artificial-intelligence-for-my-business|how-natural-language-processing-is-revolutionizing-text-analysis|is-artificial-intelligence-accessible-to-businesses-of-all-sizes|quote-post|the-future-of-ai-emerging-trends-and-technologies-to-watch|the-role-of-artificial-intelligence-in-healthcare-improving-patient-care)(-2)?/?$ - [G,L]
+  RewriteRule ^(comments/)?feed/?$ - [G,L]
+  RewriteRule ^(wp-(admin|content|includes|json)(/|$)|(wp-login|xmlrpc)\.php$) - [G,L]
+  RewriteRule ^((page|post|author|category|post_tag|neuros_[a-z_]+)-sitemap|wp-sitemap)\.xml$ - [G,L]
+  RewriteRule ^sitemap_index\.xml$ /sitemap.xml [R=301,L]
+
+  # Indirizzi senza ".html", con o senza barra finale: /contatti/ porta a /contatti.html
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^([a-z0-9-]+)/?$ /$1.html [R=301,L]
+
   # Niente elenco dei file dentro le cartelle del sito
   RewriteCond %{REQUEST_FILENAME} -d
-  RewriteRule ^(css|js|img|font)(/.*)?$ - [R=404,L]
+  RewriteRule ^(css|js|img|font|lib)(/.*)?$ - [R=404,L]
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -42,12 +71,16 @@ ErrorDocument 404 /404.html
   <FilesMatch "\.(html|css|js)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
-  <FilesMatch "\.(webp|jpg|svg|png|ico|webmanifest)$">
+  <FilesMatch "\.(webp|jpg|svg|png|ico|webmanifest|mp4)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
   <FilesMatch "\.woff2$">
     Header set Cache-Control "public, max-age=31536000"
   </FilesMatch>
+  # Stili e codice portano la versione nell'indirizzo (file.css?v=...): si possono tenere in memoria a lungo
+  <If "%{QUERY_STRING} =~ /^v=[0-9a-f]+$/ && %{REQUEST_URI} =~ /\.(css|js)$/">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
 </IfModule>
 
 <IfModule mod_deflate.c>

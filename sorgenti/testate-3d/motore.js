@@ -25,6 +25,13 @@ const K={T,PI,C,cl,sm,mat,met,luce,vetro,mesh,
  piano:(w,h,m,p,r)=>mesh(new T.PlaneGeometry(w,h),m,p,r)};
 export function avvia(el){
  const cv=el.querySelector('canvas'),fermo=matchMedia('(prefers-reduced-motion:reduce)').matches,D=el.dataset,foto=new URLSearchParams(location.search).get('foto')!==null;
+ // scorrendo si entra nella serratura e il testo della pagina è già lì, dentro la luce (vale anche senza 3D)
+ const segue=el.nextElementSibling,velo=el.querySelector('.velo'),tx=el.querySelector('.tx'),buio='dark'in D;let scr=0,ult=-1,chiaro=false;
+ const leggi=()=>{const r=el.getBoundingClientRect();scr=cl(-r.top/Math.max(1,r.height-innerHeight));if(fermo||foto||scr===ult)return;ult=scr;const p=scr,l=sm(.42,.8,p);
+  if(tx){tx.style.opacity=cl(1-p*3.2);tx.style.transform=`translateY(${-p*70}px)`;tx.style.visibility=p>.4?'hidden':''}
+  if(velo)velo.style.opacity=l;if(segue){segue.style.opacity=sm(.5,.86,p);segue.style.pointerEvents=p<.5?'none':''}
+  if(buio&&chiaro!==l>.6){chiaro=!chiaro;el.toggleAttribute('data-dark',!chiaro);dispatchEvent(new Event('scroll'))}};
+ if(!fermo&&!foto&&segue){el.classList.add('entra');leggi();addEventListener('scroll',leggi,{passive:true});addEventListener('resize',()=>{ult=-1;leggi()})}
  let R;try{R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'high-performance'})}catch{return}
  R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.08;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
  const S=new T.Scene,cam=new T.PerspectiveCamera(30,1,.1,80);
@@ -47,23 +54,22 @@ export function avvia(el){
  const f=SC[D.scena](int,K)||(()=>{});
  f(+D.t||2.6,{x:0,y:0,e:1});const bb=new T.Box3().setFromObject(int),sz=bb.getSize(new T.Vector3),ce=bb.getCenter(new T.Vector3),k0=Math.min(3.3/Math.max(sz.x,.1),2.95/Math.max(sz.y,.1));int.position.sub(ce.multiplyScalar(1));const tz=new T.Group;tz.add(int);ogg.add(tz);tz.scale.setScalar(k0);
  const poggia=D.poggia!=='0',yb=poggia?-1.62+sz.y*k0/2:-.05;
- let W,H,pic,scr=0,mx=0,my=0,x=0,y=0,vis=true,t0=0,via=0;
+ let W,H,pic,mx=0,my=0,x=0,y=0,vis=true,t0=0,via=0;
  const mis=()=>{const st=cv.parentNode;W=st.clientWidth;H=st.clientHeight;pic=W<=800;R.setPixelRatio(Math.min(devicePixelRatio,foto?2:pic?1.75:1.8));R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();leggi()};
- const leggi=()=>{const r=el.getBoundingClientRect();scr=cl(-r.top/Math.max(1,r.height-innerHeight))};
  const quadro=now=>{const t=foto||fermo?(+D.t||2.6):(now-t0)/1000+.8,e=foto||fermo?1:cl(t/2),en=1-Math.pow(1-e,4);x+=(mx-x)*.06;y+=(my-y)*.06;const p=fermo?0:scr,z=sm(0,1,p);
   // inquadratura: oggetto a destra (sopra, sul telefono); scorrendo si entra nella serratura
   const dist=foto?10.2:pic?(H<720?11.2:9.9)*Math.max(1,.62/(W/H)):Math.max(11.3,11.3*1.62/(W/H)),ox=foto?0:pic?0:-dist*Math.tan(PI/12)*cam.aspect*.44,oy=foto?.24:pic?-dist*(H<720?.158:.118):.5;
   const zf=-2.35,a=z;cam.position.set(ox*(1-a)+x*.55*(1-a),(.35+oy)*(1-a)+.55*a-y*.35*(1-a),dist*(1-a)+(zf+.25)*a);cam.lookAt(ox*(1-a),oy*(1-a)+.55*a,zf-3*a);
   ogg.position.set(x*-.12+z*-.4,yb+(1-en)*.55-z*2.6,0);ogg.scale.setScalar(.82+.18*en);ogg.rotation.set(y*.1+z*.6,(1-en)*-1.5+x*.3,0);if(!poggia)ogg.position.y+=Math.sin(t*1.1)*.06;
-  f(t,{x,y,e:en});raggio.material.color.set('#fff1f9').lerp(new T.Color('#FFF7FB'),z);R.render(S,cam);
-  const tx=el.querySelector('.tx');if(tx&&!fermo){tx.style.opacity=cl(1-p*3.2);tx.style.transform=`translateY(${-p*70}px)`;tx.style.visibility=p>.4?'hidden':''}
-  const v=el.querySelector('.velo');if(v)v.style.opacity=sm(.72,.98,p)};
+  f(t,{x,y,e:en});raggio.material.color.set('#fff1f9').lerp(new T.Color('#FFF7FB'),z);R.render(S,cam)};
  let nf=0;const giro=n=>{via=0;if(!t0)t0=n;quadro(n);if(++nf===2)el.classList.add('viva');else if(nf<2)su();if(vis&&!fermo&&!foto&&!document.hidden)via=requestAnimationFrame(giro)},su=()=>{if(!via)via=requestAnimationFrame(giro)};
- addEventListener('scroll',()=>{leggi();if(vis)su()},{passive:true});document.addEventListener('visibilitychange',su);addEventListener('pageshow',e=>{if(e.persisted)su()});
+ addEventListener('scroll',()=>{if(vis)su()},{passive:true});document.addEventListener('visibilitychange',su);addEventListener('pageshow',e=>{if(e.persisted)su()});
  if(matchMedia('(hover:hover)').matches&&!fermo)addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
  new ResizeObserver(()=>{mis();su()}).observe(cv.parentNode);new IntersectionObserver(([e])=>{vis=e.isIntersecting;if(vis)su()}).observe(el);
  // l'immagine ferma resta visibile finché il 3D non ha davvero disegnato i primi fotogrammi
  mis();Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,foto?9e3:700))]).then(()=>R.compileAsync(S,cam).catch(()=>{})).then(()=>{su();if(foto)setTimeout(()=>{quadro(0);document.title='ok'},400)});
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();el.classList.remove('viva')});cv.addEventListener('webglcontextrestored',()=>{nf=0;su()});
 }
+// le prove interattive (logo, prodotto, catalogo) usano la stessa libreria, senza scaricarla due volte
+window.K3={K,RoundedBoxGeometry};
 const h=document.getElementById('h3');if(h)avvia(h);
