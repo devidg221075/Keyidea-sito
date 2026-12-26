@@ -32,7 +32,6 @@ Carica nella cartella del server tutto tranne `brand/`, `sorgenti/` e i file `.m
 - [ ] Attivare il pannello (istruzioni in `LEGGIMI.txt` del pacchetto).
 - [ ] Provare l'invio dei moduli dal server vero (SPF e DKIM per keyidea.it).
 - [ ] Attivare HTTPS, dal pannello del server o con le due righe indicate in `.htaccess`.
-- [ ] Inserire il codice di Google Analytics in `js/cookie.js`.
 - [ ] Inserire gli indirizzi di Facebook, Instagram e LinkedIn.
 - [ ] Riempire la pagina Progetti con i lavori veri: ora ha otto porte "in arrivo".
 - [ ] Controllare che i registri del server si cancellino entro 30 giorni e far leggere l'informativa privacy a un legale.

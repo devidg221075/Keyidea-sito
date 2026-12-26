@@ -143,7 +143,7 @@ header.past{padding-block:7px 4px}header.past .logo{width:156px}
 @media(min-width:700px) and (max-width:1099px),(max-height:500px) and (min-width:560px){#menu nav>a:first-child,#menu .vo{grid-column:1/-1}#menu .vo>ul{columns:2;column-gap:40px}#menu .vo>ul>li{break-inside:avoid}}
 /* pulsante accessibilita nella testata */
 .acb{display:grid;place-items:center;width:46px;height:46px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:inherit;cursor:pointer;margin-left:-8px}header.light .acb{background:rgba(45,10,94,.09)}.acb svg{width:25px;height:25px}.acb:hover{background:var(--fucsia)!important;color:#1a0540}
-@media(max-width:800px){.acb{display:none}}#menu .acm{display:flex;align-items:center;gap:12px;border:0;background:none;color:#fff;font:600 17px Manrope,sans-serif;padding:12px 0;cursor:pointer;margin-top:4px}
+@media(max-width:800px){.acb{display:none}}#menu .aci{margin-left:auto;margin-right:10px;border:0;cursor:pointer;color:#fff;background:rgba(255,255,255,.14);border-radius:50%;width:52px;height:52px;display:grid;place-items:center}#menu .aci svg{width:28px;height:28px}#menu .aci:focus-visible{outline:3px solid #fff;outline-offset:3px}#menu .acm{display:flex;align-items:center;gap:12px;border:0;background:none;color:#fff;font:600 17px Manrope,sans-serif;padding:12px 0;cursor:pointer;margin-top:4px}
 @view-transition{navigation:auto}
 /* da una pagina all'altra: si va incontro alla scena, la testata resta al suo posto */
 #top{view-transition-name:testata}

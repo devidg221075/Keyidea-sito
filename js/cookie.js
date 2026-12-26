@@ -1,6 +1,6 @@
-/* Preferenze cookie. Per attivare le statistiche scrivi qui il codice di Google Analytics 4, per esempio G-ABC1234567. Finché è vuoto l'avviso non compare: non c'è niente da autorizzare. */
+/* Preferenze cookie. Per attivare le statistiche scrivi qui il codice di Google Analytics 4, per esempio G-ABC1234567. Finché è vuoto non c'è niente da autorizzare: compare solo un avviso breve con «Ho capito». Con il codice compare il banner Accetta, Rifiuta, Scegli. Dopo averlo scritto vanno aggiornate anche privacy e cookie policy. */
 const GA4='';
-(()=>{const K='keyidea-cookie',VER=1,GIORNI=180,$=s=>document.querySelector(s);let mem=null,tag=false,da=null;
+(()=>{const K='keyidea-cookie',VER=GA4?1:0,GIORNI=180,$=s=>document.querySelector(s);let mem=null,tag=false,da=null;
 const leggi=()=>{try{const c=JSON.parse(localStorage.getItem(K));if(c&&c.v===VER&&Date.now()-c.d<GIORNI*864e5)return c}catch{}return mem};
 const via=()=>{const h=location.hostname.split('.');document.cookie.split(';').map(c=>c.split('=')[0].trim()).filter(c=>/^_ga(_|$)/.test(c)).forEach(c=>{document.cookie=c+'=;path=/;max-age=0';h.forEach((_,i)=>{document.cookie=`${c}=;path=/;domain=.${h.slice(i).join('.')};max-age=0`})})};
 const applica=c=>{if(GA4)window['ga-disable-'+GA4]=!c?.stat;if(!c?.stat){via();return}if(!GA4||tag)return;tag=true;
@@ -9,14 +9,15 @@ const applica=c=>{if(GA4)window['ga-disable-'+GA4]=!c?.stat;if(!c?.stat){via();r
 const stato=()=>{const e=$('#ck-ora'),c=leggi();if(e)e.textContent=!c?'Non hai ancora scelto: per ora ci sono solo gli strumenti tecnici.':c.stat?'Hai accettato Google Analytics.':'Hai scelto solo gli strumenti tecnici.'};
 const salva=stat=>{mem={v:VER,d:Date.now(),stat};try{localStorage.setItem(K,JSON.stringify(mem))}catch{}applica(mem);b.hidden=true;if(d.open)d.close();stato();(da&&da.isConnected?da:null)?.focus();da=null};
 const X='<svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l14 14M18 4 4 18"/></svg>';
-const b=document.createElement('section');b.id='ck';b.hidden=true;b.setAttribute('aria-label','Preferenze cookie');
+const b=document.createElement('section');b.id='ck';b.hidden=true;b.setAttribute('aria-label',GA4?'Preferenze cookie':'Avviso sui cookie');
 b.innerHTML=`<button type="button" class="cx" data-c="no" aria-label="Chiudi e continua senza Google Analytics">${X}</button><h2>Possiamo usare Google Analytics?</h2><p>Il sito conta le visite senza cookie e senza riconoscerti. Solo se accetti usiamo anche Google Analytics, per capire meglio quali pagine servono. Con la X restano solo gli strumenti tecnici.</p><p class="cl"><a href="cookie.html">Cookie policy</a><a href="privacy.html">Privacy</a></p><div class="cb"><button type="button" data-c="si">Accetta</button><button type="button" data-c="no">Rifiuta</button><button type="button" data-c="scegli">Scegli</button></div>`;
+if(!GA4){b.className='breve';b.innerHTML='<p>Solo strumenti tecnici, nessuna profilazione. <a href="privacy.html">Privacy</a> <a href="cookie.html">Cookie</a></p><button type="button" data-c="no">Ho capito</button>'}
 const d=document.createElement('dialog');d.id='ckd';d.setAttribute('aria-labelledby','ckt');
 d.innerHTML=`<button type="button" class="cx" data-c="chiudi" aria-label="Chiudi senza cambiare">${X}</button><h2 id="ckt">Preferenze cookie</h2><div class="cr"><div><b>Necessari</b><span>Ricordano questa scelta e quello che porti nel modulo. Sempre attivi.</span></div><em>Attivi</em></div><label class="cr"><div><b>Google Analytics</b><span>Quante visite e quali pagine. Durata 6 mesi.</span></div><input type="checkbox" role="switch" id="cks"></label><div class="cb"><button type="button" data-c="si">Accetta tutto</button><button type="button" data-c="no">Rifiuta tutto</button><button type="button" data-c="salva">Salva</button></div>`;
-const apri=e=>{da=e;$('#menu')?.open&&$('#menu').close();d.querySelector('#cks').checked=!!leggi()?.stat;d.showModal()};
+const apri=e=>{da=e;$('#menu')?.open&&$('#menu').close();d.querySelector('#cks').checked=!!leggi()?.stat;GA4&&d.showModal()};
 [b,d].forEach(x=>x.addEventListener('click',e=>{const t=e.target.closest('[data-c]')?.dataset.c;if(t==='si')salva(true);if(t==='no')salva(false);if(t==='salva')salva(d.querySelector('#cks').checked);if(t==='scegli')apri(e.target);if(t==='chiudi'||e.target===d)d.close()}));
 {const k=document.querySelector('.skip');k?k.after(b):document.body.prepend(b)}document.body.append(d);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-cookie]');if(t)apri(t)});
-const c=leggi();if(c)applica(c);else if(GA4)b.hidden=false;stato();
+const c=leggi();if(c)applica(c);else b.hidden=false;stato();
 const nc=$('[data-nonconta]');if(nc){const Q='keyidea-non-contare',leggi=()=>{try{return localStorage.getItem(Q)==='1'}catch{return false}},scrivi=()=>{nc.textContent=leggi()?'Torna a contarle':'Non contare le mie visite'};scrivi();nc.addEventListener('click',()=>{try{leggi()?localStorage.removeItem(Q):localStorage.setItem(Q,'1')}catch{}scrivi();$('#nc').textContent=leggi()?'Fatto: da questo browser non contiamo più le visite.':'Fatto: le visite da questo browser tornano nel conteggio.'})}
 })();
