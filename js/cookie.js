@@ -1,0 +1,20 @@
+/* Preferenze cookie. Per attivare le statistiche scrivi qui il codice di Google Analytics 4, per esempio G-ABC1234567. */
+const GA4='';
+(()=>{const K='keyidea-cookie',VER=1,GIORNI=180,$=s=>document.querySelector(s);let mem=null,tag=false,da=null;
+const leggi=()=>{try{const c=JSON.parse(localStorage.getItem(K));if(c&&c.v===VER&&Date.now()-c.d<GIORNI*864e5)return c}catch{}return mem};
+const via=()=>{const h=location.hostname.split('.');document.cookie.split(';').map(c=>c.split('=')[0].trim()).filter(c=>/^_ga(_|$)/.test(c)).forEach(c=>{document.cookie=c+'=;path=/;max-age=0';h.forEach((_,i)=>{document.cookie=`${c}=;path=/;domain=.${h.slice(i).join('.')};max-age=0`})})};
+const applica=c=>{if(GA4)window['ga-disable-'+GA4]=!c?.stat;if(!c?.stat){via();return}if(!GA4||tag)return;tag=true;
+ window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});gtag('js',new Date);
+ gtag('config',GA4,{cookie_expires:GIORNI*86400,cookie_update:false,allow_google_signals:false,allow_ad_personalization_signals:false});const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA4;document.head.append(s)};
+const stato=()=>{const e=$('#ck-ora'),c=leggi();if(e)e.textContent=!c?'Non hai ancora scelto: per ora ci sono solo gli strumenti tecnici.':c.stat?'Hai accettato le statistiche.':'Hai scelto solo gli strumenti tecnici.'};
+const salva=stat=>{mem={v:VER,d:Date.now(),stat};try{localStorage.setItem(K,JSON.stringify(mem))}catch{}applica(mem);b.hidden=true;if(d.open)d.close();stato();(da&&da.isConnected?da:null)?.focus();da=null};
+const X='<svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l14 14M18 4 4 18"/></svg>';
+const b=document.createElement('section');b.id='ck';b.hidden=true;b.setAttribute('aria-label','Preferenze cookie');
+b.innerHTML=`<button type="button" class="cx" data-c="no" aria-label="Chiudi e continua senza statistiche">${X}</button><h2>Contiamo le visite?</h2><p>Il sito funziona con strumenti tecnici. Solo se accetti, usiamo anche Google Analytics per sapere quali pagine servono di più. Con la X restano solo quelli tecnici.</p><p class="cl"><a href="cookie.html">Cookie policy</a><a href="privacy.html">Privacy</a></p><div class="cb"><button type="button" data-c="si">Accetta</button><button type="button" data-c="no">Rifiuta</button><button type="button" data-c="scegli">Scegli</button></div>`;
+const d=document.createElement('dialog');d.id='ckd';d.setAttribute('aria-labelledby','ckt');
+d.innerHTML=`<button type="button" class="cx" data-c="chiudi" aria-label="Chiudi senza cambiare">${X}</button><h2 id="ckt">Preferenze cookie</h2><div class="cr"><div><b>Necessari</b><span>Ricordano questa scelta e quello che porti nel modulo. Sempre attivi.</span></div><em>Attivi</em></div><label class="cr"><div><b>Statistiche</b><span>Google Analytics: quante visite e quali pagine. Durata 6 mesi.</span></div><input type="checkbox" role="switch" id="cks"></label><div class="cb"><button type="button" data-c="si">Accetta tutto</button><button type="button" data-c="no">Rifiuta tutto</button><button type="button" data-c="salva">Salva</button></div>`;
+const apri=e=>{da=e;$('#menu')?.open&&$('#menu').close();d.querySelector('#cks').checked=!!leggi()?.stat;d.showModal()};
+[b,d].forEach(x=>x.addEventListener('click',e=>{const t=e.target.closest('[data-c]')?.dataset.c;if(t==='si')salva(true);if(t==='no')salva(false);if(t==='salva')salva(d.querySelector('#cks').checked);if(t==='scegli')apri(e.target);if(t==='chiudi'||e.target===d)d.close()}));
+{const k=document.querySelector('.skip');k?k.after(b):document.body.prepend(b)}document.body.append(d);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cookie]');if(t)apri(t)});
+const c=leggi();if(c)applica(c);else b.hidden=false;stato()})();

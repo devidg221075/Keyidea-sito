@@ -34,5 +34,5 @@
 .ctl.ch{background:rgba(255,255,255,.62);border-radius:40px;padding:0 6px;margin:0 -6px 0 0}.ctl.ch .tk i{opacity:.5}
 @media(max-width:800px){.ctl.ch{background:none;padding:0;margin:0}.sl[data-chiara]::before{background:linear-gradient(var(--c) 40px,transparent 130px)}}
 .ctl.ch .tk [aria-current=true] i{opacity:1}
-@media(min-width:801px){.sl p{max-width:min(26em,33vw)}.sl::before,.sl[data-chiara]::before{background:linear-gradient(var(--c),transparent 150px),linear-gradient(90deg,var(--c) 6%,transparent 58%)}.sl[data-chiara]::before{background:linear-gradient(var(--c) 62px,transparent 170px),linear-gradient(90deg,var(--c) 10%,transparent 54%)}}
+@media(min-width:801px){.sl p{max-width:min(26em,33vw)}.sl::before,.sl[data-chiara]::before{background:linear-gradient(var(--c),transparent 150px),linear-gradient(90deg,var(--c) 17%,transparent 58%)}.sl[data-chiara]::before{background:linear-gradient(var(--c) 62px,transparent 170px),linear-gradient(90deg,var(--c) 10%,transparent 54%)}}
 @media(min-width:801px) and (max-width:1240px){.sl h2{font-size:clamp(36px,4.5vw,56px)}.sl::before,.sl[data-chiara]::before{opacity:1;background:linear-gradient(var(--c) 40px,transparent 160px),linear-gradient(90deg,var(--c) 26%,transparent 62%)}}

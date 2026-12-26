@@ -3,9 +3,9 @@
 const rings=(el,at,list=[[1,6.4,'#4a1a9c',60],[8,5.8,'#7A00FF',48],[14.4,5.6,'#D4008F',36]])=>{el.insertAdjacentHTML('afterbegin',list.map(([o,w,c,k])=>{const R=50-o,i=(R-w)/R*100,m=100-(100-i)*.36;return `<div class="rg" style="--o:${o}%;--i:${i}%;--c:${c};--k:${360/k}deg;--w:${Math.asin(2.1/(R-w/2))*57.3}deg;--t0:${m-(100-i)*.26}%;--t1:${m}%"><i style="--a:${at}deg"></i></div>`}).join(''));return q('.rg i',el)};
 const set=(r,a)=>r.forEach((e,k)=>e.style.setProperty('--a',a[k]+'deg'));
 /* apertura: gli anelli arrivano in linea con il titolo */
-const h=rings($('dh'),270);if(!calm){set(h,[60,480,-20]);requestAnimationFrame(()=>requestAnimationFrame(()=>set(h,[270,270,270])))}
-$('dh').insertAdjacentHTML('beforeend','<div class="ray"></div>');
-const n=rings($('dn'),270),nx=$('nx');let t=0;const gira=()=>{t++;set(n,[270+t*360,270-t*360,270+t*720])};if(!calm){nx.onpointerenter=gira;nx.onfocus=gira}
+if($('dh')){const h=rings($('dh'),270);if(!calm){set(h,[60,480,-20]);requestAnimationFrame(()=>requestAnimationFrame(()=>set(h,[270,270,270])))}
+$('dh').insertAdjacentHTML('beforeend','<div class="ray"></div>');}
+if($('dn')){const n=rings($('dn'),270),nx=$('nx');let t=0;const gira=()=>{t++;set(n,[270+t*360,270-t*360,270+t*720])};if(!calm){nx.onpointerenter=gira;nx.onfocus=gira}}
 /* il servizio scelto resta segnato nel modulo della home */
 q('[data-pre]').forEach(a=>a.onclick=()=>{try{sessionStorage.setItem('keyidea-servizio',a.dataset.pre)}catch{}});
 const hd=$('top');let ly=0;const head=()=>{const y=40;let d=false;q('[data-dark]').forEach(s=>{const r=s.getBoundingClientRect();if(r.top<y&&r.bottom>y)d=true});hd.classList.toggle('light',!d);const past=scrollY>80;if(Math.abs(scrollY-ly)>4){hd.classList.toggle('away',scrollY>innerHeight*.6&&scrollY>ly);ly=scrollY}hd.classList.toggle('past',past)};

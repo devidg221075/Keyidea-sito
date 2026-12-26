@@ -1,0 +1,55 @@
+# Keyidea, regole per il server Apache
+
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_mime.c>
+  AddDefaultCharset UTF-8
+  AddType text/javascript .js
+  AddType image/webp .webp
+  AddType image/svg+xml .svg
+  AddType font/woff2 .woff2
+  AddType image/x-icon .ico
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # HTTPS obbligatorio: togli il cancelletto dalle due righe qui sotto quando il certificato è attivo.
+  # Se il pannello del server ha già questa opzione, usa quella e lascia le righe così.
+  # RewriteCond %{HTTPS} !=on
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Niente elenco dei file dentro le cartelle del sito
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^(css|js|img|font)(/.*)?$ - [R=404,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Le copie di prova su altri indirizzi non finiscono su Google
+  <IfModule mod_setenvif.c>
+    SetEnvIfNoCase Host "." copia_di_prova
+    SetEnvIfNoCase Host "^(www\.)?keyidea\.it(:[0-9]+)?$" !copia_di_prova
+    Header always set X-Robots-Tag "noindex, nofollow" env=copia_di_prova
+  </IfModule>
+
+  # Pagine e codice: il browser controlla sempre se c'è una versione nuova
+  <FilesMatch "\.(html|css|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(webp|jpg|svg|png|ico|webmanifest)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.woff2$">
+    Header set Cache-Control "public, max-age=31536000"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml text/plain application/xml
+</IfModule>

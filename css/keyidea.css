@@ -268,7 +268,7 @@ form .btn{border:0;cursor:pointer;justify-self:start}
 body>footer{display:block;margin:0;background:var(--night);color:#e0d2f7;padding:clamp(56px,6vw,96px) var(--gut) 34px;font-size:16px}
 .fg{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:40px clamp(24px,4vw,70px)}
 footer .lg{width:min(270px,100%)}
-footer h3{font-size:17px;font-weight:700;color:#fff;margin-bottom:10px}
+footer h2{font-size:17px;font-weight:700;color:#fff;margin-bottom:10px}
 footer ul{list-style:none;margin:0;padding:0}footer li a,footer .fg p a,.leg a{display:inline-block;padding:5px 0;text-decoration:none}footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:5px}
 .leg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 40px;margin-top:clamp(44px,5vw,80px);font-size:14.5px;color:#c8b5ea}.leg div{display:flex;flex-wrap:wrap;gap:4px 26px}
 @media(min-width:801px){.porta[aria-expanded=true]>span{padding-inline:21.5%}}
