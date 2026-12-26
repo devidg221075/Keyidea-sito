@@ -29,3 +29,4 @@
 @media(prefers-reduced-motion:reduce){.kp-rg i,.kp-rg i::after,.kp-rg{transition:none}}
 .cmp>.kp-sc,.cmp>aside{grid-column:auto}#tot [hidden],#tot dl[hidden],#zero[hidden]{display:none}#tot dt,#tot dd{color:#fff}#tot dt{font-family:Inter,sans-serif;font-weight:500;letter-spacing:0}
 @media(min-width:1061px) and (max-width:1300px){.cmp .kp-rg>label{gap:14px}.kp-pz{font-size:15.5px}}
+#tot dd{text-align:right;flex:none}
