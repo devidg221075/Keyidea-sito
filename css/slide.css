@@ -36,3 +36,31 @@
 .ctl.ch .tk [aria-current=true] i{opacity:1}
 @media(min-width:801px){.sl p{max-width:min(26em,33vw)}.sl::before,.sl[data-chiara]::before{background:linear-gradient(var(--c),transparent 150px),linear-gradient(90deg,var(--c) 17%,transparent 58%)}.sl[data-chiara]::before{background:linear-gradient(var(--c) 62px,transparent 170px),linear-gradient(90deg,var(--c) 10%,transparent 54%)}}
 @media(min-width:801px) and (max-width:1240px){.sl h2{font-size:clamp(36px,4.5vw,56px)}.sl::before,.sl[data-chiara]::before{opacity:1;background:linear-gradient(var(--c) 40px,transparent 160px),linear-gradient(90deg,var(--c) 26%,transparent 62%)}}
+/* ---------- prima schermata a tema: il saluto diventa il titolo grande, la frase di sempre resta sotto ---------- */
+.copy .aug{margin:0;max-width:none;color:#fff;font:600 clamp(60px,min(7.6vw,14.5vh),138px)/.94 Manrope,sans-serif;letter-spacing:-.05em;text-wrap:balance}
+.festa .copy h1{font-size:clamp(21px,min(1.9vw,3.4vh),32px);line-height:1.25;letter-spacing:-.025em;margin-top:-6px}
+@media(max-width:800px){.copy .aug{font-size:clamp(44px,14.2vw,96px)}.festa .copy h1{font-size:clamp(18px,5.1vw,28px);margin-top:-4px}}
+@media(min-width:801px) and (max-height:760px){.copy .aug{white-space:nowrap;font-size:min(5.1vw,17vh)}}
+@media(min-width:801px) and (max-height:760px){.festa .copy h1{margin-top:4px}}
+/* telefono in orizzontale: saluto su una riga, piccolo, sempre sotto la testata */
+@media(max-width:960px) and (max-height:480px) and (orientation:landscape){.copy .aug{white-space:nowrap;font-size:min(5.6vw,12vh);line-height:1.05}.festa .stage .copy h1{font-size:16px;margin-top:0}}
+/* schermi più alti che larghi (tablet in verticale): testi sotto la scena, come sul telefono */
+@media(min-width:801px) and (orientation:portrait){
+ .stage .copy{width:auto;right:var(--gut);top:auto;bottom:104px;padding:0;gap:20px;z-index:1}.stage .hint{display:none}
+ .stage::after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#12032e 55%);z-index:0;opacity:var(--scrim,1)}
+ .stage .copy h1{font-size:clamp(56px,8.2vw,104px)}.copy .aug{font-size:clamp(80px,12vw,150px)}.festa .stage .copy h1{font-size:clamp(26px,3.6vw,40px);margin-top:0}
+ .sv button{font-size:24px}.sv button:not([aria-current=true]){display:none}
+ .stage .sl::before,.stage .sl[data-chiara]::before{opacity:1;background:linear-gradient(var(--c) 50px,transparent 170px)}.sl::after{content:'';position:absolute;inset:44% 0 0;background:linear-gradient(transparent,var(--c) 46%);z-index:0}
+ .sl .c{width:auto;right:var(--gut);top:auto;bottom:104px;gap:20px}.sl h2{font-size:clamp(52px,7.4vw,92px)}.sl p{font-size:21px;max-width:30em}
+ .ctl{left:calc(var(--gut) - 14px);right:calc(var(--gut) - 14px);bottom:26px;justify-content:space-between}.tk{flex:1;justify-content:center}.ctl.ch{background:none;padding:0;margin:0}
+}
+/* schermi larghi ma bassi: titolo, elenco e pulsanti si stringono, così non toccano la testata */
+@media(min-width:801px) and (max-width:1300px),(min-width:801px) and (max-height:620px){.stage .hint{display:none}}
+@media(min-width:801px) and (max-height:760px) and (orientation:landscape){.stage .copy{gap:clamp(10px,2.4vh,18px);padding-top:86px}html:not(.festa) .stage .copy h1{font-size:min(4.5vw,8vh)}.sv button{min-height:clamp(26px,4.3vh,34px);font-size:clamp(16px,2.5vh,19px)}.stage .copy .act{flex-wrap:nowrap;width:max-content}.stage .copy .act .btn{white-space:nowrap;flex:none}}
+@media(min-width:801px) and (max-width:1050px) and (max-height:760px) and (orientation:landscape){.stage .copy .act .ghost{display:none}html:not(.festa) .stage .copy h1{font-size:min(4vw,8vh)}.copy .aug{font-size:min(4.7vw,17vh)}}
+@media(min-width:801px) and (max-height:600px) and (orientation:landscape){.sv button:not([aria-current=true]){display:none}}
+.lungo .copy .aug{font-size:clamp(52px,min(6.1vw,12.5vh),112px)}
+@media(min-width:801px) and (max-height:760px){.lungo .copy .aug{font-size:min(3.9vw,15vh)}}
+@media(max-width:800px){.lungo .copy .aug{font-size:clamp(40px,12.6vw,84px)}}
+@media(min-width:801px) and (orientation:portrait){.lungo .copy .aug{font-size:clamp(76px,11vw,140px)}}
+@media(max-width:960px) and (max-height:480px) and (orientation:landscape){.lungo .copy .aug{font-size:min(4.4vw,11vh)}}

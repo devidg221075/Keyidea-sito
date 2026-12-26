@@ -5,7 +5,7 @@
 window.KH??={scegli(){}}; /* senza WebGL la prima schermata resta ferma e le slide mostrano le immagini */
 {const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,st=document.querySelector('.stage'),sl=[...document.querySelectorAll('.sl')],tk=$('tk'),ctl=$('ctl'),copy=$('copy'),cv=$('gs');
 const NM=['Ogni idea ha la sua combinazione',...sl.map(s=>s.dataset.n)],N=NM.length,DUR=7000;
-let agio=0,nata=0,mossa=0;let cur=0,from=0,busy=false,next=null,play=!calm,t=0,over=false,wait=0,small=innerWidth<801;
+let agio=0,nata=0,mossa=0;let cur=0,from=0,busy=false,next=null,play=!calm,t=0,over=false,wait=0,small=innerWidth<801||innerHeight>=innerWidth;
 tk.innerHTML=NM.map((n,i)=>`<button type="button" aria-label="${n}" aria-current="${!i}"><i></i></button>`).join('');const tb=[...tk.children];
 const MASK=`
 float serr(vec2 p,float r){vec2 a=p/r;float c=length(a)-1.;vec2 k=vec2(abs(a.x),a.y); /* distanza dal bordo della serratura */
@@ -69,6 +69,8 @@ const paint=now=>{const w=Math.round(st.clientWidth*q),h=Math.round(st.clientHei
  if(A)scena(A,{dz:1.5*ez(tr)**1.3,mr:-1,er:cur?0:apre,s,eta:9});            /* la scena che si lascia: le si va incontro */
  if(B)scena(B,{dz:busy?.62*(1-cl((tr-.25)/.75))**2.2:e*1.7,mr:apre,er,s,eta:s-nata/1000}); /* la scena nuova, vista attraverso la serratura */
  if((busy||er)&&G){gl.useProgram(G.prog);gl.uniform2f(G.R,w,h);gl.uniform2f(G.C,cx*w,cy*h);gl.uniform1f(G.mr,busy?apre:0);gl.uniform1f(G.er,er);gl.uniform1f(G.g,busy?cl(tr*8)*cl((1-tr)*5):0);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3)}};
+/* con una scena a tema la prima schermata resta un po' di più: il tempo di veder passare chi vola */
+const dur=()=>window.KN&&!cur?11500:DUR;
 const theme=()=>{const ch=cur>0&&sl[cur-1].hasAttribute('data-chiara');ctl.classList.toggle('ch',ch);st.classList.toggle('chiara',ch);st.classList.toggle('cop',cur>0);window.KH.chiara=ch;dispatchEvent(new Event('scroll'))};
 const state=()=>{tb.forEach((b,i)=>b.setAttribute('aria-current',i===cur));sl.forEach((s,i)=>s.inert=i+1!==cur);copy.inert=cur>0;t=-agio;$('voce').textContent=agio||!play?NM[cur]:'';agio=0};
 let done=null,mostra=null;
@@ -97,9 +99,9 @@ const tick=n=>{requestAnimationFrame(tick);const d=Math.min(100,n-last);last=n;c
  if((cur||busy)&&d>34&&d<100){if(++slow>14&&q>.6){q*=.82;slow=0}}else slow=Math.max(0,slow-.5);
  {const k=1-Math.exp(-d*.0032);sx+=(mx-sx)*k;sy+=(my-sy)*k}fade();
  if(busy&&done){tr=Math.min(1,tr+d/1500);paint(n);if(tr>.74&&mostra){mostra();mostra=null}if(tr>=1){const f=done;done=null;f()}}else if(!busy)paint(n);else paint(n);
- if(play&&!busy&&!(over&&n-mossa<5000)&&z<.02&&!(document.activeElement?.matches(':focus-visible')&&st.contains(document.activeElement))){t+=d;tk.style.setProperty('--p',cl(t/DUR));if(t>=DUR){t=0;go(cur+1)}}};
+ if(play&&!busy&&!(over&&n-mossa<5000)&&z<.02&&!(document.activeElement?.matches(':focus-visible')&&st.contains(document.activeElement))){t+=d;tk.style.setProperty('--p',cl(t/dur()));if(t>=dur()){t=0;go(cur+1)}}};
 state();fade();if(calm)paint(0);else requestAnimationFrame(tick);
-addEventListener('resize',()=>{const s=innerWidth<801;if(s!==small){small=s;load(cur).then(()=>paint(performance.now())).catch(()=>{})}else if(calm)paint(0)});
+addEventListener('resize',()=>{const s=innerWidth<801||innerHeight>=innerWidth;if(s!==small){small=s;load(cur).then(()=>paint(performance.now())).catch(()=>{})}else if(calm)paint(0)});
 /* le immagini delle altre slide arrivano una alla volta, così ogni passaggio parte subito */
 addEventListener('load',()=>setTimeout(async()=>{await load(1).catch(()=>{});if(navigator.connection?.saveData)return;for(let i=2;i<N;i++){const[n,f]=chi(i).split('-');for(const e of U?window.KS[n][f]:[])await img(e.s).catch(()=>{})}},900));
 /* se la scheda grafica si libera della scena, restano le immagini */

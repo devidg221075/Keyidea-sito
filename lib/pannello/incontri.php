@@ -106,7 +106,7 @@ function elenco_incontri(): array
 
 function leggi_incontro(int $id): array
 {
-    return riga_db('SELECT * FROM {incontri} WHERE id = ?', [$id]) ?? throw new Avviso('Questo appuntamento non c\'è più.', 404);
+    return riga_db('SELECT * FROM {incontri} WHERE id = ?', [$id]) ?? avvisa('Questo appuntamento non c\'è più.', 404);
 }
 
 function giorno_e_ora(array $d): array
@@ -204,7 +204,7 @@ function salva_orari(array $d): void
     $o = orari();
     $ora = function (string $k, int $i) use ($d, $o): string {
         $x = pulisci_riga($d[$k][$i] ?? $o[$k][$i], 5);
-        return preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $x) ? $x : throw new Avviso('Controlla gli orari.');
+        return preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $x) ? $x : avvisa('Controlla gli orari.');
     };
     $n = ['attivo' => !empty($d['attivo']), 'automatica' => !empty($d['automatica']), 'giorni' => [], 'mattina' => [$ora('mattina', 0), $ora('mattina', 1)], 'pomeriggio' => [$ora('pomeriggio', 0), $ora('pomeriggio', 1)],
         'durata' => in_array((int) ($d['durata'] ?? 60), [30, 45, 60, 90], true) ? (int) $d['durata'] : 60, 'preavviso' => min(10, max(1, (int) ($d['preavviso'] ?? 1))), 'avanti' => min(90, max(7, (int) ($d['avanti'] ?? 30)))];

@@ -53,7 +53,7 @@ function promemoria(): void
     $righe = [];
     $conto = ['ritardo' => 0, 'scade' => 0, 'risenti' => 0, 'incontri' => 0];
     $chi = fn (array $r): string => $r['nome'] . ($r['azienda'] !== '' ? ', ' . $r['azienda'] : '');
-    $link = fn (int|string $id): string => indirizzo_sito() . 'pannello/#/richieste/' . $id;
+    $link = fn ($id): string => indirizzo_sito() . 'pannello/#/richieste/' . $id;
     foreach (chiedi("SELECT i.*, r.nome, r.azienda FROM {incontri} i JOIN {richieste} r ON r.id = i.richiesta WHERE i.giorno = ? AND i.stato IN ('chiesto', 'confermato') ORDER BY i.ora", [$oggi])->fetchAll() as $r) {
         $righe[] = [$link($r['richiesta']), 'Oggi alle ' . $r['ora'] . ($r['stato'] === 'chiesto' ? ', ancora da confermare' : ''), $chi($r) . '. ' . (MODI[$r['modo']] ?? '')];
         $conto['incontri']++;

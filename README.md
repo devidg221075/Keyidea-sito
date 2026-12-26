@@ -4,13 +4,14 @@ Sito di Keyidea, studio grafico e di comunicazione ad Arezzo: 86 pagine in HTML,
 
 - Ogni sezione ha la sua pagina e le sue sottopagine nel menu.
 - Ogni pagina ha una testata 3D animata (`js/hero3d.js`). La home ha le slide 3D (`js/slide.js`, `js/scene.js`, immagini in `img/v/`).
-- `invia.php` riceve i moduli (preventivo e primo incontro): salva la richiesta nel pannello, la spedisce a info@keyidea.it e manda la conferma a chi scrive. `sfida.php` prepara il controllo antispam e gli orari liberi, `conta.php` conta le visite senza cookie e senza indirizzi IP. PHP 8.4 o 8.5.
+- `invia.php` riceve i moduli (preventivo e primo incontro): salva la richiesta nel pannello, la spedisce a info@keyidea.it e manda la conferma a chi scrive. `sfida.php` prepara il controllo antispam e gli orari liberi, `conta.php` conta le visite senza cookie e senza indirizzi IP. PHP 8.5.
 - `pannello/` è il pannello di controllo: richieste, appuntamenti, statistiche, risposte pronte. Si attiva la prima volta aprendo `/pannello/`, con un codice via email e un database MySQL o MariaDB.
 - `lib/` contiene il codice usato dalle pagine PHP e non si apre dal browser. `lib/dati.php` e `lib/segreto.php` nascono sul server: non vanno mai salvati nel repository.
 - Le prove interattive (`logo-in-3d.html`, `app-da-provare.html`, `catalogo-da-sfogliare.html`, `prodotto-in-3d.html`, `da-dove-parto.html`) usano `css/prove.css` e un file per ciascuna in `js/`, generato da `sorgenti/prove/`.
 - `.htaccess` contiene le regole per il server Apache.
 - `img/es/` contiene gli esempi delle 46 pagine di servizio, tutti con clienti di fantasia dichiarati.
 - Stili e codice sono richiamati con la versione nell'indirizzo (`file.css?v=...`): quando un file cambia, va cambiata anche la versione nelle pagine.
+- La prima schermata della home e il logo cambiano con le feste e le stagioni. Il calendario è nella testa di ogni pagina (`window.KN`), le scene sono in `js/feste-scena.js`, le decorazioni del logo in `js/feste-logo.js`: sono disegnate sopra, il file del logo resta quello. Anteprima con `?festa=halloween` o `?festa=2027-10-31`, versione normale con `?festa=no`.
 - `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `site.webmanifest` e `img/icone/` sono le icone per schede, preferiti e telefoni.
 - `js/cookie.js` gestisce il consenso: Google Analytics non parte prima.
 

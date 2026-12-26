@@ -30,6 +30,12 @@ class Avviso extends RuntimeException
     }
 }
 
+// Ferma tutto con un avviso anche dentro un'espressione (in PHP 7 non si può usare throw dopo ??)
+function avvisa(string $testo, int $stato = 422): void
+{
+    throw new Avviso($testo, $stato);
+}
+
 function file_dati(): string
 {
     return dirname(__DIR__) . '/dati.php';

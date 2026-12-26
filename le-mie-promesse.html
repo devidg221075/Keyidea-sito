@@ -8,6 +8,7 @@
 <link rel="preload" href="font/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/h/le-mie-promesse.webp" as="image" fetchpriority="high">
+<script>(()=>{const t=/[?&]festa=([\w-]+)/.exec(location.search)?.[1],m="natale fineanno befana valentino pasqua ferragosto halloween primavera estate autunno inverno conforto saracino carnevale donna mamma".split(" ");if(t==="no")return;const T=/^\d{4}-\d\d-\d\d$/.test(t)?t:new Date().toLocaleDateString("sv",{timeZone:"Europe/Rome"}),[n,u,f]=T.split("-").map(Number),a=u*100+f,l=[20,84,0,4,20,84,0,4,20,84,0,4,20,84,0,4,4,84,0,4,4,84][n-2026]??4,r=[320+l%4,620+(l>>2)%4,922+(l>>4)%4,1221+(l>>6)%4],g=r.indexOf(a),b=(()=>{const o=Math.floor,e=n%19,s=o(n/100),w=(s-o(s/4)-o((8*s+13)/25)+19*e+15)%30,h=w-o(w/28)*(1-o(29/(w+1))*o((21-e)/11)),c=h-(n+o(n/4)+h+2-s+o(s/4))%7;return Date.UTC(n,2+(c>3?1:0),c>3?c-3:c+28)})(),i=(Date.UTC(n,u-1,f)-b)/864e5,d=(o,e)=>new Date(Date.UTC(n,o,e)).getUTCDay(),v=(o,e)=>Math.round((Date.UTC(n,o,e)-Date.UTC(n,u-1,f))/864e5),B=v(5,23-(d(5,30)+1)%7),D=v(8,1+(7-d(8,1))%7),C=v(4,8+(7-d(4,1))%7),p=m.includes(t)?t:a===214?"valentino":a===215?"conforto":a>=306&&a<=308?"donna":B?g>=0?m[7+g]:i>=-3&&i<=1?"pasqua":a>=1208&&a<=1229?"natale":a>1229||a===101?"fineanno":a<=106?"befana":i>=-52&&i<=-47?"carnevale":a>=210&&a<=214?"valentino":B>0&&B<4||D>=0&&D<4?"saracino":C>=0&&C<3?"mamma":a>=811&&a<=816?"ferragosto":a>=1025&&a<=1031?"halloween":"":"saracino",U=p||m[7+(a<r[0]||a>r[3]?3:a<r[1]?0:a<r[2]?1:2)];window.KN={k:U,saluto:{natale:"Buon Natale",fineanno:"Felice "+(u>6?n+1:n),befana:"Buona Befana",valentino:"Buon San Valentino",pasqua:"Buona Pasqua",ferragosto:"Buon Ferragosto",halloween:"Buon Halloween",primavera:"Buona primavera",estate:"Buona estate",autunno:"Buon autunno",inverno:"Buon inverno",conforto:"Madonna del\xA0Conforto",saracino:"Buona Giostra",carnevale:"Buon Carnevale",donna:"Buon 8 marzo",mamma:"Auguri, mamma"}[p]},window.KN.saluto&&document.documentElement.classList.add("festa",...p==="conforto"?["lungo"]:[])})();</script>
 <link rel="stylesheet" href="css/caratteri.css?v=e7e2ca77">
 <link rel="stylesheet" href="css/keyidea.css?v=f3cc0a54">
 <link rel="stylesheet" href="css/servizi.css?v=e758e924">
@@ -53,6 +54,7 @@
 <script src="js/servizi.js?v=7ec13d1d"></script>
 <script src="js/hero3d.js?v=57a424a8" defer></script>
 <script src="js/menu.js?v=7036040f" defer></script>
+<script src="js/feste-logo.js?v=80361aef" defer></script>
 <script src="js/conta.js?v=144c1f5c" defer></script>
 </body>
 </html>

@@ -298,10 +298,6 @@ function email_di_prova(string $quale, string $stile): string
 {
     $r = ['nome' => 'Giulia Rossi', 'azienda' => 'Ceramiche Rossi', 'email' => 'giulia@esempio.it', 'telefono' => '0575 000000', 'servizi' => 'Sito internet, Catalogo prodotti', 'messaggio' => 'Produciamo ceramica fatta a mano e vorremmo un sito nuovo con il catalogo delle collezioni. Abbiamo una fiera a maggio.', 'origine' => 'Me ne ha parlato qualcuno', 'arrivata' => adesso()];
     $i = ['giorno' => date('Y-m-d', strtotime('next tuesday')), 'ora' => '10:00', 'modo' => 'studio', 'dove' => '', 'durata' => 60];
-    $m = match ($quale) {
-        'studio' => email_studio($r, null, 0, $stile),
-        'incontro' => email_conferma($r, $i, $stile),
-        default => email_conferma($r, null, $stile),
-    };
+    $m = $quale === 'studio' ? email_studio($r, null, 0, $stile) : email_conferma($r, $quale === 'incontro' ? $i : null, $stile);
     return str_replace('cid:testata', 'data:image/jpeg;base64,' . base64_encode((string) @file_get_contents(dirname(__DIR__) . "/email/$stile.jpg")), $m['html']);
 }

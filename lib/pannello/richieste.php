@@ -55,20 +55,22 @@ function card_richieste(): array
     $oggi = date('Y-m-d');
     $c = riga_db("SELECT SUM(stato = 'nuova' AND scade >= ?) AS nuove, SUM(stato = 'nuova' AND scade < ?) AS ritardo, SUM(stato = 'attesa') AS attesa, SUM(stato = 'attesa' AND ricorda <= ?) AS ricorda, COALESCE(SUM(IF(stato = 'attesa', una_tantum, 0)), 0) AS una, COALESCE(SUM(IF(stato = 'attesa', mensile, 0)), 0) AS mese FROM {richieste}", [$oggi, $oggi, $oggi]);
     $da = date('Y-m-d H:i:s', strtotime('-30 days'));
-    return array_map(intval(...), $c ?? []) + ['ricevute' => numero_db('SELECT COUNT(*) FROM {richieste} WHERE arrivata > ?', [$da]), 'evase' => numero_db("SELECT COUNT(*) FROM {richieste} WHERE stato = 'evasa' AND evasa > ?", [$da]),
+    return array_map('intval', $c ?? []) + ['ricevute' => numero_db('SELECT COUNT(*) FROM {richieste} WHERE arrivata > ?', [$da]), 'evase' => numero_db("SELECT COUNT(*) FROM {richieste} WHERE stato = 'evasa' AND evasa > ?", [$da]),
         'incontri' => numero_db("SELECT COUNT(*) FROM {incontri} WHERE stato = 'chiesto' AND giorno >= ?", [$oggi])];
 }
 
 function elenco_richieste(array $f): array
 {
     $oggi = date('Y-m-d');
-    [$dove, $v, $ordine] = match ($f['vista'] ?? 'nuove') {
+    $viste = [
         'ritardo' => [["stato = 'nuova'", 'scade < ?'], [$oggi], 'scade, arrivata'],
         'attesa' => [["stato = 'attesa'"], [], 'ricorda IS NULL, ricorda, mossa DESC'],
         'evase' => [["stato = 'evasa'"], [], 'evasa DESC'],
         'tutte' => [['1 = 1'], [], 'arrivata DESC'],
-        default => [["stato = 'nuova'"], [], 'scade, arrivata'],
-    };
+        'nuove' => [["stato = 'nuova'"], [], 'scade, arrivata'],
+    ];
+    $vista = $f['vista'] ?? 'nuove';
+    [$dove, $v, $ordine] = $viste[is_string($vista) ? $vista : 'nuove'] ?? $viste['nuove'];
     if (isset(MODULI[$f['modulo'] ?? ''])) {
         $dove[] = 'modulo = ?';
         $v[] = $f['modulo'];
@@ -80,14 +82,14 @@ function elenco_richieste(array $f): array
     $dove = implode(' AND ', $dove);
     $da = max(0, (int) ($f['da'] ?? 0));
     $righe = chiedi("SELECT * FROM {richieste} WHERE $dove ORDER BY $ordine, id DESC LIMIT 51 OFFSET $da", $v)->fetchAll();
-    return ['righe' => array_map(riga_elenco(...), array_slice($righe, 0, 50)), 'altre' => count($righe) > 50, 'quante' => numero_db("SELECT COUNT(*) FROM {richieste} WHERE $dove", $v)];
+    return ['righe' => array_map('riga_elenco', array_slice($righe, 0, 50)), 'altre' => count($righe) > 50, 'quante' => numero_db("SELECT COUNT(*) FROM {richieste} WHERE $dove", $v)];
 }
 
 /* ---------- Una richiesta ---------- */
 
 function leggi_richiesta(int $id): array
 {
-    return riga_db('SELECT * FROM {richieste} WHERE id = ?', [$id]) ?? throw new Avviso('Questa richiesta non c\'è più.', 404);
+    return riga_db('SELECT * FROM {richieste} WHERE id = ?', [$id]) ?? avvisa('Questa richiesta non c\'è più.', 404);
 }
 
 function dettaglio_richiesta(int $id): array
@@ -165,7 +167,7 @@ function file_risposta(): array
         if ($errore !== UPLOAD_ERR_OK || !is_uploaded_file($dove)) {
             throw new Avviso("Il file «{$nome}» non è arrivato: forse è troppo grande.");
         }
-        $tipo = TIPI_ALLEGATO[strtolower(pathinfo($nome, PATHINFO_EXTENSION))] ?? throw new Avviso("Il file «{$nome}» non si può allegare. Vanno bene PDF, immagini, documenti, fogli di calcolo e zip.");
+        $tipo = TIPI_ALLEGATO[strtolower(pathinfo($nome, PATHINFO_EXTENSION))] ?? avvisa("Il file «{$nome}» non si può allegare. Vanno bene PDF, immagini, documenti, fogli di calcolo e zip.");
         $c = (string) file_get_contents($dove);
         $peso += strlen($c);
         if ($peso > PESO_RISPOSTA) {

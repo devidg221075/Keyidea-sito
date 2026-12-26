@@ -6,9 +6,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preload" href="font/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font/inter.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const t=/[?&]festa=([\w-]+)/.exec(location.search)?.[1],m="natale fineanno befana valentino pasqua ferragosto halloween primavera estate autunno inverno conforto saracino carnevale donna mamma".split(" ");if(t==="no")return;const T=/^\d{4}-\d\d-\d\d$/.test(t)?t:new Date().toLocaleDateString("sv",{timeZone:"Europe/Rome"}),[n,u,f]=T.split("-").map(Number),a=u*100+f,l=[20,84,0,4,20,84,0,4,20,84,0,4,20,84,0,4,4,84,0,4,4,84][n-2026]??4,r=[320+l%4,620+(l>>2)%4,922+(l>>4)%4,1221+(l>>6)%4],g=r.indexOf(a),b=(()=>{const o=Math.floor,e=n%19,s=o(n/100),w=(s-o(s/4)-o((8*s+13)/25)+19*e+15)%30,h=w-o(w/28)*(1-o(29/(w+1))*o((21-e)/11)),c=h-(n+o(n/4)+h+2-s+o(s/4))%7;return Date.UTC(n,2+(c>3?1:0),c>3?c-3:c+28)})(),i=(Date.UTC(n,u-1,f)-b)/864e5,d=(o,e)=>new Date(Date.UTC(n,o,e)).getUTCDay(),v=(o,e)=>Math.round((Date.UTC(n,o,e)-Date.UTC(n,u-1,f))/864e5),B=v(5,23-(d(5,30)+1)%7),D=v(8,1+(7-d(8,1))%7),C=v(4,8+(7-d(4,1))%7),p=m.includes(t)?t:a===214?"valentino":a===215?"conforto":a>=306&&a<=308?"donna":B?g>=0?m[7+g]:i>=-3&&i<=1?"pasqua":a>=1208&&a<=1229?"natale":a>1229||a===101?"fineanno":a<=106?"befana":i>=-52&&i<=-47?"carnevale":a>=210&&a<=214?"valentino":B>0&&B<4||D>=0&&D<4?"saracino":C>=0&&C<3?"mamma":a>=811&&a<=816?"ferragosto":a>=1025&&a<=1031?"halloween":"":"saracino",U=p||m[7+(a<r[0]||a>r[3]?3:a<r[1]?0:a<r[2]?1:2)];window.KN={k:U,saluto:{natale:"Buon Natale",fineanno:"Felice "+(u>6?n+1:n),befana:"Buona Befana",valentino:"Buon San Valentino",pasqua:"Buona Pasqua",ferragosto:"Buon Ferragosto",halloween:"Buon Halloween",primavera:"Buona primavera",estate:"Buona estate",autunno:"Buon autunno",inverno:"Buon inverno",conforto:"Madonna del\xA0Conforto",saracino:"Buona Giostra",carnevale:"Buon Carnevale",donna:"Buon 8 marzo",mamma:"Auguri, mamma"}[p]},window.KN.saluto&&document.documentElement.classList.add("festa",...p==="conforto"?["lungo"]:[])})();</script>
 <link rel="stylesheet" href="css/caratteri.css?v=e7e2ca77">
 <link rel="stylesheet" href="css/keyidea.css?v=f3cc0a54">
-<link rel="stylesheet" href="css/slide.css?v=a48031ac">
+<link rel="stylesheet" href="css/slide.css?v=102544ce">
 <link rel="stylesheet" href="css/testi.css?v=e3ee23e4">
 <script>if(location.hash==="#solo")document.documentElement.classList.add("solo")</script>
 <link rel="stylesheet" href="css/argomenti.css?v=930be37c">
@@ -35,7 +36,7 @@
 <main>
 <section id="hero"><div class="stage">
  <canvas id="gl" aria-hidden="true"></canvas>
- <div class="copy" id="copy"><h1>Ogni idea ha la sua combinazione.</h1>
+ <div class="copy" id="copy"><script>if(window.KN?.saluto)document.currentScript.insertAdjacentHTML("afterend",`<p class="aug">${KN.saluto}</p>`)</script><h1>Ogni idea ha la sua combinazione.</h1>
   <div class="bar2"><div class="sv" id="sv" role="group" aria-label="Servizi: scegline uno e gli anelli si allineano"></div></div>
   <div class="act"><a class="btn" href="contatti.html#preventivo">Richiedi un preventivo <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h14M10 3l6 6-6 6"/></svg></a><a class="btn ghost" href="progetti.html">Scopri i progetti</a></div></div>
  <canvas id="gs" aria-hidden="true"></canvas><div class="slides" id="slides" role="group" aria-label="Slide dei servizi">
@@ -74,6 +75,7 @@
 
 
 
+<script src="js/feste-scena.js?v=3d7a27f1"></script>
 <script>{
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)');
 const S=[['Comunicazione strategica','Analisi e consulenza per dire la cosa giusta al momento giusto.','strategia'],['Siti web ed e-commerce','Siti moderni e facili da usare, pronti per i motori di ricerca.','web'],['Immagine coordinata','Loghi, immagine aziendale e packaging coerenti tra loro.','brand'],['Cataloghi e brochure','Progetto grafico, impaginazione e stampa, anche in digitale.','catalogo'],['App e soluzioni digitali','Applicazioni, portali e interfacce su misura.','app'],['Creatività e advertising','Annunci stampa, spot, pubblicità online, video e animazioni.','adv']];
@@ -193,14 +195,14 @@ void main(){
  c+=(h1(gl_FragCoord.xy+T)-.5)/140.;o=vec4(c,1);}`;
 if(gl){
  const mk=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x};
- const P=gl.createProgram();gl.attachShader(P,mk(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));gl.attachShader(P,mk(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P);gl.bindVertexArray(gl.createVertexArray());
+ const fai=F=>{const P=gl.createProgram();gl.attachShader(P,mk(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));gl.attachShader(P,mk(gl.FRAGMENT_SHADER,F));gl.linkProgram(P);return gl.getProgramParameter(P,gl.LINK_STATUS)?P:null},FN=window.KN?.fs(FS),PN=FN&&fai(FN),P=PN||fai(FS),festa=PN&&(gl.useProgram(P),KN.prepara(gl,P));gl.useProgram(P);gl.bindVertexArray(gl.createVertexArray());
  const U=n=>gl.getUniformLocation(P,n),u={R:U('R'),M:U('M'),T:U('T'),Z:U('Z'),X:U('X'),Y:U('Y'),S:U('S'),A:U('A'),G:U('G'),B:U('B')};
  let q=Math.min(devicePixelRatio||1,1.3),mx=0,my=0,sx=0,sy=0,z=0,on=true,last=0,slow=0,t0=performance.now();
  const size=()=>{const w=cv.clientWidth*q|0,h=cv.clientHeight*q|0;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h)};
  addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=1-e.clientY/innerHeight*2},{passive:true});
  const prog=()=>calm.matches?0:Math.min(1,Math.max(0,scrollY/(innerHeight*2.05)));
- const paint=now=>{if(window.KH?.coperta&&!window.KH.sfuma&&z<.01)return;size();const small=innerWidth<=800;const e=z*z*(3-2*z);
-  gl.uniform2f(u.R,cv.width,cv.height);gl.uniform2f(u.M,sx,sy);gl.uniform1f(u.T,calm.matches?9:(now-t0)/1000+8);gl.uniform1f(u.Z,e);gl.uniform3f(u.A,...ang);gl.uniform1f(u.G,lit+pulse*.0);gl.uniform1f(u.B,beam);
+ const paint=now=>{if(window.KH?.coperta&&!window.KH.sfuma&&z<.01)return;size();const small=innerWidth<=800||innerHeight>=innerWidth;const e=z*z*(3-2*z);
+  gl.uniform2f(u.R,cv.width,cv.height);gl.uniform2f(u.M,sx,sy);festa?.(now,calm.matches);gl.uniform1f(u.T,calm.matches?9:(now-t0)/1000+8);gl.uniform1f(u.Z,e);gl.uniform3f(u.A,...ang);gl.uniform1f(u.G,lit+pulse*.0);gl.uniform1f(u.B,beam);
   const k=1-Math.min(1,e*1.9);gl.uniform1f(u.X,small?0:Math.min(.50,.232*innerWidth/innerHeight)*k);gl.uniform1f(u.Y,small?.245*k:.015*k);gl.uniform1f(u.S,small?1+1.05*k:1+.24*k);gl.drawArrays(gl.TRIANGLES,0,3)};
  /* combinatore: ogni scelta fa girare gli anelli a velocità diverse finché le tacche tornano in linea */
  const TAU=Math.PI*2,ang=calm.matches?[0,0,0]:[2.1,-1.5,2.9],spin=[1,-1,1];let from=ang.slice(),to=[TAU,-TAU,0],an=calm.matches?1:0,lit=calm.matches?1:.1,beam=calm.matches?1:0,pulse=0,idle=0,touched=false,si=0,drag=null;
@@ -231,9 +233,10 @@ let lastY=0;const head=()=>{const y=40,h=$('hero').getBoundingClientRect(),z=scr
 addEventListener('scroll',head,{passive:true});head();
 }</script>
 <script src="js/scene.js?v=086a6032"></script>
-<script src="js/slide.js?v=194c2b3d"></script>
+<script src="js/slide.js?v=8977f31d"></script>
 
 <script src="js/menu.js?v=7036040f" defer></script>
+<script src="js/feste-logo.js?v=80361aef" defer></script>
 <script src="js/conta.js?v=144c1f5c" defer></script>
 </body>
 </html>

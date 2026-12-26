@@ -10,6 +10,22 @@
  * Sul server restano solo codici che non si possono leggere (niente indirizzi in chiaro), per un giorno al massimo.
  */
 
+// Tre funzioni che PHP ha solo dalla versione 8: così il sito gira anche con la 7.4
+if (!function_exists('str_contains')) {
+    function str_contains(string $testo, string $pezzo): bool
+    {
+        return $pezzo === '' || strpos($testo, $pezzo) !== false;
+    }
+    function str_starts_with(string $testo, string $pezzo): bool
+    {
+        return strncmp($testo, $pezzo, strlen($pezzo)) === 0;
+    }
+    function str_ends_with(string $testo, string $pezzo): bool
+    {
+        return $pezzo === '' || substr($testo, -strlen($pezzo)) === $pezzo;
+    }
+}
+
 const GETTONE_DURATA = 7200;   // secondi: dopo due ore la pagina ne chiede uno nuovo da sola
 const GETTONE_MINIMO = 3;      // secondi: nessuno compila un modulo più in fretta di così
 const GETTONE_CALCOLO = 16;    // difficoltà del calcolo (numero di zeri iniziali in binario)

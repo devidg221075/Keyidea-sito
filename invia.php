@@ -19,7 +19,7 @@ header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
 
-function pagina(string $titolo, string $corpo): never
+function pagina(string $titolo, string $corpo): void
 {
     header('Content-Type: text/html; charset=utf-8');
     header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
@@ -29,7 +29,7 @@ function pagina(string $titolo, string $corpo): never
     exit;
 }
 
-function rispondi(int $stato, bool $ok, string $errore = '', array $altro = []): never
+function rispondi(int $stato, bool $ok, string $errore = '', array $altro = []): void
 {
     if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
         http_response_code($stato);
@@ -46,7 +46,7 @@ function rispondi(int $stato, bool $ok, string $errore = '', array $altro = []):
 }
 
 // Senza JavaScript: una domanda semplice al posto del calcolo. Quello che è già stato scritto passa di pagina in pagina.
-function domanda(string $errore = ''): never
+function domanda(string $errore = ''): void
 {
     $g = nuovo_gettone()['gettone'];
     $campi = '';
@@ -54,7 +54,7 @@ function domanda(string $errore = ''): never
         if (in_array($k, ['gettone', 'prova', 'risposta'], true) || !preg_match('/^[a-z_]{1,20}$/', (string) $k)) {
             continue;
         }
-        foreach (is_array($v) ? array_filter($v, is_string(...)) : [$v] as $x) {
+        foreach (is_array($v) ? array_filter($v, 'is_string') : [$v] as $x) {
             $campi .= '<input type="hidden" name="' . esc($k . (is_array($v) ? '[]' : '')) . '" value="' . esc(mb_substr((string) $x, 0, 5000)) . '">';
         }
     }
@@ -89,7 +89,7 @@ $incontro = campo('modulo', 12) === 'incontro';
 $servizi = $_POST['servizi'] ?? [];
 $r = [
     'modulo' => $incontro ? 'incontro' : 'preventivo', 'nome' => campo('nome', 100), 'azienda' => campo('azienda', 150), 'email' => mb_strtolower(campo('email', 254)), 'telefono' => campo('telefono', 40),
-    'servizi' => implode(', ', is_array($servizi) ? array_values(array_intersect(SERVIZI, array_filter($servizi, is_string(...)))) : []),
+    'servizi' => implode(', ', is_array($servizi) ? array_values(array_intersect(SERVIZI, array_filter($servizi, 'is_string'))) : []),
     'origine' => in_array(campo('origine', 60), ORIGINI, true) ? campo('origine', 60) : '', 'messaggio' => campo('messaggio', 5000, true), 'arrivata' => adesso(),
 ];
 if ($r['nome'] === '' || (!$incontro && $r['messaggio'] === '')) {

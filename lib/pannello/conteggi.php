@@ -220,13 +220,18 @@ function totali_periodo(string $da, string $a): array
     $o = ['visite' => 0, 'pagine' => 0, 'richieste' => 0, 'contatti' => 0, 'iniziati' => 0, 'clic' => 0];
     foreach (chiedi("SELECT cosa, SUBSTRING_INDEX(valore, '\t', 1) AS v, SUBSTRING_INDEX(valore, '\t', -1) AS w, SUM(n) AS n, SUM(m) AS m FROM {conteggi} WHERE giorno BETWEEN ? AND ? AND (cosa IN ('totale', 'invio', 'modulo', 'clic') OR cosa = 'pagina' AND valore IN ('contatti', 'primo-incontro')) GROUP BY cosa, v, w", [$da, $a])->fetchAll() as $r) {
         $n = (int) $r['n'];
-        match ($r['cosa']) {
-            'totale' => [$o['visite'] = $n, $o['pagine'] = (int) $r['m']],
-            'invio' => $o['richieste'] += $r['v'] === 'mano' ? 0 : $n,
-            'modulo' => $o['iniziati'] += $r['w'] === 'inizio' ? $n : 0,
-            'clic' => $o['clic'] += in_array($r['v'], ['tel', 'email', 'whatsapp'], true) ? $n : 0,
-            default => $o['contatti'] += $n,
-        };
+        if ($r['cosa'] === 'totale') {
+            $o['visite'] = $n;
+            $o['pagine'] = (int) $r['m'];
+        } elseif ($r['cosa'] === 'invio') {
+            $o['richieste'] += $r['v'] === 'mano' ? 0 : $n;
+        } elseif ($r['cosa'] === 'modulo') {
+            $o['iniziati'] += $r['w'] === 'inizio' ? $n : 0;
+        } elseif ($r['cosa'] === 'clic') {
+            $o['clic'] += in_array($r['v'], ['tel', 'email', 'whatsapp'], true) ? $n : 0;
+        } else {
+            $o['contatti'] += $n;
+        }
     }
     return $o;
 }
