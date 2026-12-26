@@ -1,0 +1,6 @@
+/* Pagina Contatti: riprende il servizio o la combinazione scelti nelle altre pagine e manda la richiesta di preventivo */
+{const $=i=>document.getElementById(i),cb=[...document.querySelectorAll('#ch input')];
+try{const v=sessionStorage.getItem('keyidea-servizio');sessionStorage.removeItem('keyidea-servizio');cb.forEach(x=>{if(x.value===v)x.checked=true})}catch{}
+try{const c=JSON.parse(sessionStorage.getItem('keyidea-combinazione')||'null');sessionStorage.removeItem('keyidea-combinazione');if(c){$('ms').value=c.t;$('ms').rows=Math.min(16,c.t.split('\n').length+1);cb.forEach(x=>{if(c.s.includes(x.value))x.checked=true})}}catch{}
+KeyideaModulo.avvia($('f'),{nome:'preventivo',campi:[['n','Scrivi il tuo nome.'],['em','Scrivi un indirizzo email valido, per esempio nome@azienda.it.'],['ms','Descrivi il progetto in due righe.'],['pr','Conferma di aver letto l’informativa.']],
+fatto:r=>`<h3>Richiesta ricevuta.</h3><p>${r.confermata?'Ti abbiamo mandato un riepilogo per email: se non lo vedi, guarda nella posta indesiderata. ':''}Ti ricontattiamo prima possibile. Vuoi fare prima? Scegli tu quando parlarne.</p><a class="btn" href="primo-incontro.html#prenota">Prenota il primo incontro</a>`});}

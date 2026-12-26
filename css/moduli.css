@@ -1,0 +1,36 @@
+/* Moduli e prenotazione del primo incontro */
+form :is(input.i,select.i){width:100%;font:400 17px/1.5 Inter,sans-serif;color:var(--ink);background-color:#fff;border:1.5px solid #8f7bb0;border-radius:14px;padding:14px 18px;min-height:56px}
+form textarea{border-color:#8f7bb0}
+form select.i{appearance:none;padding-right:46px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%232D0A5E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center}
+form select.i:focus{outline:3px solid var(--viola);outline-offset:1px;border-color:transparent}
+form [aria-invalid=true]{border-color:#b00039}
+form [type=submit][aria-busy]{opacity:.8;cursor:progress}
+form .nota{margin:0;color:#4a4460;font-size:15.5px;max-width:62ch}
+#prenota{padding-block:clamp(70px,8vw,130px);display:grid;grid-template-columns:minmax(0,4.6fr) minmax(0,7.4fr);gap:50px clamp(36px,7vw,130px);align-items:start;color:var(--notte);scroll-margin-top:40px}
+#prenota h2{font-size:clamp(38px,4.3vw,72px)}
+#prenota .intro_{max-width:34ch;margin:22px 0 0;font-size:18px;color:#4a4460}
+#prenota form{display:grid;gap:26px}#prenota form[hidden]{display:none}
+#prenota fieldset{border:0;margin:0;padding:0;min-width:0}
+#prenota legend{padding:0;margin:0 0 12px;font:600 17px Manrope,sans-serif}
+#prenota .ok a{color:var(--viola)}
+#prenota .due{display:grid;gap:26px 20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.cal{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.cal legend,.cal p{margin:0!important}.cal p{font:600 16px Manrope,sans-serif;color:#4a4460}
+.cal div{display:flex;align-items:center;gap:6px}
+.cal button{display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:#efe0f6;color:var(--notte);cursor:pointer}
+.cal button:hover{background:#e2caf0}.cal button:disabled{opacity:.4;cursor:default}
+.gio{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.gio label,.orr label{position:relative;cursor:pointer}
+.gio input,.orr input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.gio span{display:grid;justify-items:center;gap:1px;padding:16px 4px;border-radius:22px;background:#efe0f6;transition:background .25s,color .25s}
+.gio b{font:600 clamp(28px,2.6vw,38px)/1.1 Manrope,sans-serif;letter-spacing:-.04em}.gio i{font-style:normal;font-size:15px}
+.orr{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.orr span{display:grid;place-items:center;min-height:52px;border-radius:16px;background:#efe0f6;font:600 17px Manrope,sans-serif;transition:background .25s,color .25s}
+:is(.gio,.orr) label:hover span{background:#e2caf0}
+:is(.gio,.orr) input:checked+span{color:#fff;background:linear-gradient(140deg,var(--mag),var(--viola))}
+:is(.gio,.orr) input:focus-visible+span{outline:3px solid var(--fucsia);outline-offset:3px}
+#ri{margin:0;font:600 20px/1.35 Manrope,sans-serif}#ri:empty{display:none}
+.avv{padding:clamp(24px,3vw,40px);border-radius:28px;background:#efe0f6}.avv p{margin:0 0 20px}.avv[hidden]{display:none}
+@media(max-width:900px){#prenota{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:559px){.gio{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gio span{padding:13px 2px;border-radius:18px}}
+@media(prefers-reduced-motion:reduce){:is(.gio,.orr) span{transition:none}}

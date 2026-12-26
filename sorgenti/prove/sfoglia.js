@@ -1,0 +1,31 @@
+// Catalogo da sfogliare: fogli che si piegano davvero, più un pieghevole a tre ante
+import {banco,K,T,calmo} from './banco.js';
+const $=i=>document.getElementById(i),B=banco($('sf-c'),{fov:24,largo:1.5,ombra:3,amb:'#efe8fb',env:.62,sole:1.75,esp:1.08}),DATI=JSON.parse($('sf-d').textContent);
+let usato=false;const conta=()=>{if(!usato){usato=true;window.KeyideaClic?.('p-sfoglia')}};
+const TX=new T.TextureLoader,mem={},carta=new T.Color('#ffffff');
+const pagina=(n,lato,sub)=>{const m=new T.MeshStandardMaterial({color:carta,side:lato,roughness:.62,metalness:0,envMapIntensity:.55});(mem[n]??=new Promise(r=>TX.load(`img/sfoglia/${n}.webp`,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;r(t)},undefined,()=>r(null)))).then(t=>{if(t){m.map=t;m.needsUpdate=true;B.su()}});return m};
+let L=null,G=null,p=0,meta=0;const NX=26,NY=6;
+function foglio(w,h,a,b){const g=new T.PlaneGeometry(w,h,NX,NY),f=new T.Mesh(g,a),r=g.clone(),u=r.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,1-u.getX(i));r.setAttribute('position',g.attributes.position);r.setAttribute('normal',g.attributes.normal);const q=new T.Mesh(r,b),o=new T.Group;f.castShadow=true;f.receiveShadow=q.receiveShadow=true;o.add(f,q);o.userData.g=g;return o}
+// piega un foglio: il bordo libero va avanti, l'angolo basso segue
+function piega(o,w,h,t,z0,z1){const P=o.userData.g.attributes.position,c=Math.sin(t*Math.PI),z=z0+(z1-z0)*t;let k=0;for(let j=0;j<=NY;j++){const v=j/NY,te=Math.min(Math.PI,Math.max(0,t*Math.PI+c*.24*(v-.5)));let x=0,y=0;for(let i=0;i<=NX;i++){const f=Math.min(Math.PI,Math.max(0,te+c*1.05*(i/NX-.42)));if(i){x+=Math.cos(f)*w/NX;y+=Math.sin(f)*w/NX}P.setXYZ(k++,x,h/2-v*h,y+z)}}P.needsUpdate=true;o.userData.g.computeVertexNormals();o.userData.g.computeBoundingSphere()}
+function apri(k){const D=DATI[k];L={k,...D};p=meta=0;if(G){B.S.remove(G);G.traverse(o=>o.geometry?.dispose())}G=new T.Group;B.S.add(G);G.rotation.x=-.3;
+ const om=new T.Mesh(new T.PlaneGeometry(12,8),new T.ShadowMaterial({color:'#4b2a86',opacity:.3}));om.position.z=-.012;om.receiveShadow=true;G.add(om);const li=L.g=new T.Group;G.add(li);
+ if(D.tipo==='libro'){L.N=D.pag.length/2;L.f=[];for(let i=0;i<L.N;i++){const o=foglio(D.w,D.h,pagina(D.pag[2*i],T.FrontSide),pagina(D.pag[2*i+1],T.BackSide));li.add(o);L.f.push(o)}L.max=L.N}
+ else{const w=D.w,h=D.h,an=(a,b)=>{const o=foglio(w,h,pagina(a,T.FrontSide),pagina(b,T.BackSide));return o};// ante: sinistra, centro, destra
+  const c=an(D.pag[4],D.pag[2]),s=an(D.pag[3],D.pag[0]),d=an(D.pag[5],D.pag[1]);c.position.x=0;const cs=new T.Group,cd=new T.Group;s.position.x=-w/2;d.position.x=w/2;cs.position.x=-w/2;cd.position.x=w/2;cs.add(s);cd.add(d);li.add(c,cs,cd);L.cs=cs;L.cd=cd;L.max=3}
+ const d=D.d;Object.assign(B.v,{y:0,ty:0,p:0,tp:0,d:d*1.1,ymin:-.5,ymax:.5});B.vista(0,0,d,[0,0,0]);$('sf-r').max=L.max;disegna();stato()}
+const li=(a,b,v)=>K.sm(a,b,v);
+function disegna(){if(!L)return;const{w,h}=L;if(L.tipo==='libro'){const e=.0085,N=L.N;L.f.forEach((o,i)=>{const t=Math.min(1,Math.max(0,p-i));piega(o,w,h,t,(N-i)*e,(i+1)*e)});const a=Math.min(1,p),b=Math.max(0,p-N+1);L.g.position.x=-w/2*(1-a)+w/2*b;L.g.rotation.z=.05*(1-a)-.03*b}
+ else{const a=li(0,1,p),b=li(1,2,p),c=li(2,3,p);L.cs.rotation.y=(1-a)*(Math.PI-.02);L.cs.position.z=.012*(1-a);L.cd.rotation.y=-(1-b)*(Math.PI-.05);L.cd.position.z=.004*(1-b);L.g.position.x=w/2*a*(1-b);L.g.rotation.y=Math.PI*c;L.g.position.z=1.5*w*Math.sin(Math.PI*c)+.02}}
+const nomi=()=>{if(L.tipo!=='libro')return[['Copertina',[0]],['Prima anta aperta',[3,1]],['Tutto aperto',[3,4,5]],['Il retro',[2,0,1]]][meta];if(!meta)return['Copertina',[0]];if(meta===L.N)return['Quarta di copertina',[L.pag.length-1]];return[`Pagine ${2*meta} e ${2*meta+1}`,[2*meta-1,2*meta]]};
+function stato(){const[n,q]=nomi();$('sf-n').textContent=n;$('sf-r').value=meta;$('sf-r').setAttribute('aria-valuetext',n);$('sf-i').disabled=!meta;$('sf-a').disabled=meta===L.max;L.vede=q;B.cv.setAttribute('aria-label',`${L.nome}: ${n}. Tocca a destra o a sinistra per girare.`);$('sf-t').textContent=L.testo}
+const vai=n=>{const v=Math.min(L.max,Math.max(0,n));if(v===meta)return;meta=v;conta();stato();B.su()};
+if(B){B.ogni(dt=>{const d=meta-p;if(tira){disegna();return false}if(Math.abs(d)<.0015){if(p!==meta){p=meta;disegna()}return false}const v=calmo()?d:Math.sign(d)*Math.min(Math.abs(d),dt*Math.max(1.25,Math.abs(d)*1.9));p+=v;disegna();return true});
+ let tira=null;var _=0;B.presa=e=>{tira={x:e.clientX,y:e.clientY,p,m:0,id:e.pointerId,v:0,t:performance.now()};return true};
+ addEventListener('pointermove',e=>{if(!tira||e.pointerId!==tira.id)return;const dx=e.clientX-tira.x;tira.m=Math.max(tira.m,Math.abs(dx));if(tira.m<7)return;try{B.cv.setPointerCapture(tira.id)}catch{}p=Math.min(L.max,Math.max(0,Math.min(tira.p+1,Math.max(tira.p-1,tira.p-dx/(B.w*.55)))));B.su()});
+ const giu=e=>{if(!tira||e.pointerId!==tira.id)return;const t=tira;tira=null;if(e.type==='pointercancel'){B.su();return}if(t.m<7){const r=B.cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;vai(meta+(x>.5?1:-1));return}const d=p-t.p;conta();meta=Math.min(L.max,Math.max(0,Math.abs(d)>.16?Math.round(t.p)+Math.sign(d):Math.round(t.p)));stato();B.su()};addEventListener('pointerup',giu);addEventListener('pointercancel',giu);
+ $('sf-i').onclick=()=>vai(meta-1);$('sf-a').onclick=()=>vai(meta+1);$('sf-r').oninput=e=>vai(+e.target.value);
+ B.box.parentNode.addEventListener('keydown',e=>{if(/^(INPUT|DIALOG)$/.test(e.target.tagName))return;if(e.key==='ArrowRight')vai(meta+1);if(e.key==='ArrowLeft')vai(meta-1)});
+ document.querySelectorAll('[name=sfl]').forEach(r=>r.onchange=()=>{conta();apri(r.value)});
+ const g=$('sf-g');$('sf-z').onclick=()=>{conta();$('sf-gn').textContent=`${L.nome}, ${nomi()[0].toLowerCase()}`;$('sf-gp').replaceChildren(...L.vede.map(i=>{const f=document.createElement('figure'),m=new Image;m.src=`img/sfoglia/${L.pag[i]}.webp`;m.alt=L.testi[i].split('\n')[0];const d=document.createElement('details'),s=document.createElement('summary'),x=document.createElement('p');s.textContent='Leggi il testo';x.textContent=L.testi[i];d.append(s,x);f.append(m,d);return f}));g.showModal();g.scrollTop=0};g.addEventListener('click',e=>{if(e.target===g||e.target.closest('.x'))g.close()});
+ apri('valdis')}
