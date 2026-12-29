@@ -177,7 +177,7 @@ function email_incontro(array $r, array $i, string $stato, string $nota, bool $s
         $dove = $i['dove'] !== '' ? $i['dove'] : ($i['modo'] === 'studio' ? 'Via XXV Aprile 12, 52100 Arezzo' : ($i['modo'] === 'telefono' ? ($r['telefono'] !== '' ? 'Ti chiamo al ' . $r['telefono'] : 'Chiamami al 347 338 1286') : ''));
         $righe = [['Quando', $quando], ['Come', MODI[$i['modo']] ?? '']];
         if ($dove !== '') {
-            $righe[] = [$i['modo'] === 'video' ? 'Link' : 'Dove', $dove, preg_match('~^https://\S+$~', $dove) ? $dove : ($i['modo'] === 'studio' ? 'https://www.google.com/maps/search/?api=1&query=Via+XXV+Aprile+12+52100+Arezzo' : '')];
+            $righe[] = [$i['modo'] === 'video' ? 'Link' : 'Dove', ($i['modo'] === 'studio' && $i['dove'] === '' ? 'Sede operativa: ' : '') . $dove, preg_match('~^https://\S+$~', $dove) ? $dove : ($i['modo'] === 'studio' ? 'https://www.google.com/maps/search/?api=1&query=Via+XXV+Aprile+12+52100+Arezzo' : '')];
         }
         $dentro = titolo_email($titolo) . p_email(esc($frase)) . scheda_email($righe) . ($nota !== '' ? testo_in_html($nota) : '')
             . p_email('Se li hai, porta logo, un catalogo o un volantino, l’indirizzo del sito e qualche esempio che ti piace. Non serve preparare altro.') . p_email('In allegato c’è il file per aggiungerlo al calendario. Se cambia qualcosa, rispondi a questa email o chiamami.') . firma_email($firma);

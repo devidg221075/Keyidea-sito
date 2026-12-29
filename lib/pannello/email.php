@@ -99,7 +99,7 @@ function foglio_email(string $oggetto, string $anteprima, string $dentro, bool $
 {
     $sito = 'https://www.keyidea.it/';
     $piede = $cliente
-        ? '<strong style="' . LETTERE . ';color:#ffffff;font-size:16px">Keyidea di David Felci</strong><br>Via XXV Aprile 12, 52100 Arezzo<br><a href="tel:+390575403643" style="color:#ffffff">0575 403643</a> &nbsp; <a href="mailto:info@keyidea.it" style="color:#ffffff">info@keyidea.it</a> &nbsp; <a href="' . $sito . '" style="color:#ffffff">www.keyidea.it</a>'
+        ? '<strong style="' . LETTERE . ';color:#ffffff;font-size:16px">Keyidea di David Felci</strong><br>Sede operativa: Via XXV Aprile 12, 52100 Arezzo<br><a href="tel:+390575403643" style="color:#ffffff">0575 403643</a> &nbsp; <a href="mailto:info@keyidea.it" style="color:#ffffff">info@keyidea.it</a> &nbsp; <a href="' . $sito . '" style="color:#ffffff">www.keyidea.it</a>'
             . '<br><br><span style="font-size:13px;line-height:20px">Ricevi questa email perché ci hai scritto. Usiamo i tuoi dati solo per risponderti: leggi l’<a href="' . $sito . 'privacy.html" style="color:#ffffff">informativa sulla privacy</a>. P.IVA 01829970514, REA AR-144373.</span>'
         : 'Email automatica del sito Keyidea.';
     return '<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' . esc($oggetto) . '</title>'
