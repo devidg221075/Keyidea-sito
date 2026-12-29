@@ -71,10 +71,10 @@ function promemoria(): void
         $righe[] = [$link($r['id']), 'Da risentire', $chi($r)];
         $conto['risenti']++;
     }
-    // Una volta al mese, il primo giorno di lavoro: quello che il pannello non può cancellare da solo
-    if (tocca_a_me('fatto_privacy', date('Y-m'))) {
-        foreach (in_cancellazione(date('Y-m-t'), 10) as $r) {
-            $righe[] = [$link($r['id']), 'Si cancella il ' . date('j/n', strtotime($r['quando'])), $chi($r) . '. Togli anche le sue email dalla posta'];
+    // Una volta alla settimana, il primo giorno di lavoro: chi sta per essere cancellato, e le email che il pannello non può togliere da solo
+    if (tocca_a_me('fatto_privacy', date('o-W'))) {
+        foreach (in_cancellazione(date('Y-m-d', strtotime('+7 days')), 15) as $r) {
+            $righe[] = [$link($r['id']), 'Si cancella il ' . date('j/n', strtotime(max($r['quando'], $oggi))), $chi($r) . '. Se ti interessa ancora, risentilo prima. Altrimenti togli anche le sue email dalla posta'];
             $conto['dati']++;
         }
         if (controllo_da_rifare()) {
@@ -105,7 +105,7 @@ function riepilogo_mensile(): void
     $diff = fn (int $x, int $y): string => number_format($x, 0, ',', '.') . ($y ? ' (' . ($x >= $y ? '+' : '−') . abs((int) round(($x - $y) / $y * 100)) . '% sul mese prima)' : '');
     $mese = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'][(int) substr($da, 5, 2) - 1];
     $euro = fn (int $una, int $m): string => trim(($una ? number_format($una, 0, ',', '.') . ' €' : '') . ($una && $m ? ' e ' : '') . ($m ? number_format($m, 0, ',', '.') . ' € al mese' : '')) ?: 'Nessuno';
-    $numeri = [['Visite', $diff($o['visite'], $prima['visite'])], ['Pagine viste', $diff($o['pagine'], $prima['pagine'])], ['Richieste dal sito', $diff($o['richieste'], $prima['richieste'])], ['Clic su telefono, email e WhatsApp', $diff($o['clic'], $prima['clic'])],
+    $numeri = [['Visite', $diff($o['visite'], $prima['visite'])], ['Pagine viste', $diff($o['pagine'], $prima['pagine'])], ['Richieste dal sito', $diff($o['richieste'], $prima['richieste'])], ['Clic su telefono ed email', $diff($o['clic'], $prima['clic'])],
         ['Preventivi accettati', $r['accettato'] . ($r['accettato'] ? ', ' . $euro($r['una'], $r['mese']) : '')], ['Preventivi in attesa', $euro($r['attesa_una'], $r['attesa_mese'])]];
     $piu = array_map(fn ($x) => ($s['titoli'][$x[0]] ?? $x[0]) . ' (' . number_format($x[1], 0, ',', '.') . ')', array_slice($s['elenchi']['pagina'], 0, 5));
     $numeri[] = ['Pagine più viste', implode("\n", $piu)];

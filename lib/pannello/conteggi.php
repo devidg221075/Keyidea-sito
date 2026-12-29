@@ -89,11 +89,11 @@ function nazione(string $fuso): string
  *   tempo, fondo  n letture misurate, m somma dei secondi o della percentuale di pagina vista
  *   da            «gruppo<TAB>nome»: provenienza delle visite
  *   dispositivo, sistema, browser, schermo, nazione, ora: n visite
- *   clic          «cosa<TAB>pagina»: n clic su telefono, email, WhatsApp, preventivo…
+ *   clic          «cosa<TAB>pagina»: n clic su telefono, email, preventivo…
  *   modulo        «nome<TAB>inizio|errore»; lascia «nome<TAB>ultimo campo»; invio «nome»; origine «come ci hai trovato»
  *   persa         indirizzi che non esistono
  */
-const CLIC = ['tel' => 'Telefono', 'email' => 'Email', 'whatsapp' => 'WhatsApp', 'preventivo' => 'Richiedi un preventivo', 'incontro' => 'Prenota un incontro', 'mappa' => 'Mappa', 'social' => 'Social', 'calcolo' => 'Calcolo dei prezzi', 'p-logo' => 'Prova: logo in 3D', 'p-app' => 'Prova: app', 'p-sfoglia' => 'Prova: catalogo da sfogliare', 'p-prodotto' => 'Prova: prodotto smontabile', 'p-parto' => 'Prova: da dove parto, fino in fondo'];
+const CLIC = ['tel' => 'Telefono', 'email' => 'Email', 'preventivo' => 'Richiedi un preventivo', 'incontro' => 'Prenota un incontro', 'mappa' => 'Mappa', 'social' => 'Social', 'calcolo' => 'Calcolo dei prezzi', 'p-logo' => 'Prova: logo in 3D', 'p-app' => 'Prova: app', 'p-sfoglia' => 'Prova: catalogo da sfogliare', 'p-prodotto' => 'Prova: prodotto smontabile', 'p-parto' => 'Prova: da dove parto, fino in fondo'];
 const CAMPI_MODULO = ['servizi', 'nome', 'azienda', 'email', 'telefono', 'messaggio', 'origine', 'privacy', 'giorno', 'ora', 'modo', 'dove'];
 
 function somma_conteggi(array $righe): void
@@ -228,7 +228,7 @@ function totali_periodo(string $da, string $a): array
         } elseif ($r['cosa'] === 'modulo') {
             $o['iniziati'] += $r['w'] === 'inizio' ? $n : 0;
         } elseif ($r['cosa'] === 'clic') {
-            $o['clic'] += in_array($r['v'], ['tel', 'email', 'whatsapp'], true) ? $n : 0;
+            $o['clic'] += in_array($r['v'], ['tel', 'email'], true) ? $n : 0;
         } else {
             $o['contatti'] += $n;
         }
@@ -333,7 +333,7 @@ function consigli(array $o, array $e, bool $percorsi = true): array
         $c[] = ['guarda', 'C’è un indirizzo sbagliato in giro', $persa[0] . ' è stato cercato ' . $persa[1] . ' volte e non esiste. Conviene rimandarlo alla pagina giusta.'];
     }
     if ($o['clic'] > $o['richieste'] * 2 && $o['clic'] >= 10) {
-        $c[] = ['bene', 'Preferiscono sentirti a voce', $o['clic'] . ' clic su telefono, email e WhatsApp, contro ' . $o['richieste'] . ' moduli. Segna nel pannello anche le richieste che arrivano così.'];
+        $c[] = ['bene', 'Preferiscono sentirti a voce', $o['clic'] . ' clic su telefono ed email, contro ' . $o['richieste'] . ' moduli. Segna nel pannello anche le richieste che arrivano così.'];
     }
     return array_slice($c, 0, 6);
 }

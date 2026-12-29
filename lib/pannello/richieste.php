@@ -99,7 +99,7 @@ function dettaglio_richiesta(int $id): array
     $stesse = $r['email'] !== '' ? chiedi('SELECT id, arrivata, modulo, servizi, stato, esito FROM {richieste} WHERE email = ? AND id <> ? ORDER BY arrivata DESC LIMIT 5', [$r['email'], $id])->fetchAll() : [];
     $i = riga_db("SELECT * FROM {incontri} WHERE richiesta = ? AND stato <> 'annullato' ORDER BY id DESC LIMIT 1", [$id]);
     return ['email' => $r['email'], 'telefono' => $r['telefono'], 'origine' => $r['origine'], 'messaggio' => (string) $r['messaggio'], 'diario' => chiedi('SELECT id, quando, tipo, oggetto, testo FROM {diario} WHERE richiesta = ? ORDER BY quando, id', [$id])->fetchAll(),
-        'stesse' => $stesse, 'incontro' => $i ? riga_incontro($i) : null, 'cancellazione' => $r['esito'] === 'accettato' ? null : date('Y-m-d', strtotime($r['mossa'] . ' +' . ($r['stato'] === 'spam' ? tempo('spam') . ' days' : tempo('richieste') . ' months')))] + riga_elenco($r);
+        'stesse' => $stesse, 'incontro' => $i ? riga_incontro($i) : null, 'cancellazione' => si_cancella($r)] + riga_elenco($r);
 }
 
 function scrivi_diario(int $id, string $tipo, string $testo = '', string $oggetto = ''): void
@@ -141,7 +141,7 @@ function cambia_stato(int $id, string $azione, string $testo, string $esito): vo
 // Importo del preventivo (una tantum e al mese, IVA esclusa) e giorno in cui farsi ricordare di risentire il cliente
 function salva_preventivo(int $id, array $d): void
 {
-    leggi_richiesta($id);
+    $r = leggi_richiesta($id);
     $euro = function ($x): ?int {
         $x = str_replace(['.', ' ', '€'], '', pulisci_riga($x ?? '', 20));
         if ($x === '') {
@@ -155,6 +155,10 @@ function salva_preventivo(int $id, array $d): void
     $g = pulisci_riga($d['ricorda'] ?? '', 10);
     if ($g !== '' && (!preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $g, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1]))) {
         throw new Avviso('Controlla la data del promemoria.');
+    }
+    $fine = si_cancella($r);
+    if ($g !== '' && $fine !== null && $g > $fine) {
+        throw new Avviso('Questa richiesta si cancella il ' . date('j/n/Y', strtotime($fine)) . ': scegli un giorno prima. Se vi risentite, i giorni ripartono.');
     }
     chiedi('UPDATE {richieste} SET una_tantum = ?, mensile = ?, ricorda = ? WHERE id = ?', [$euro($d['una'] ?? ''), $euro($d['mese'] ?? ''), $g === '' ? null : $g, $id]);
 }

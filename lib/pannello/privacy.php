@@ -6,12 +6,31 @@
 
 const ANNI_CLIENTI = 10;              // corrispondenza e documenti dei clienti: art. 2220 del Codice civile, non si accorcia
 const NON_CLIENTE = "esito <> 'accettato' AND stato <> 'spam'";
+// Ultimo contatto: l'ultima cosa scritta o detta oppure, se viene dopo, il giorno dell'incontro. Finché l'incontro non è passato la richiesta resta
+const CONTATTO = "GREATEST(mossa, COALESCE((SELECT CAST(MAX(i.giorno) AS DATETIME) FROM {incontri} i WHERE i.richiesta = {richieste}.id AND i.stato IN ('chiesto', 'confermato')), mossa))";
+
+// Si ragiona a giorni interi: quello che scade oggi si cancella oggi, a qualunque ora sia arrivato
+function scadute(string $cosa, int $tempo = 0): string
+{
+    return date('Y-m-d 00:00:00', strtotime(limite($cosa, $tempo) . ' +1 day'));
+}
+
+// Il giorno in cui una richiesta si cancella da sola, o null se è di un cliente
+function si_cancella(array $r): ?string
+{
+    if ($r['esito'] === 'accettato') {
+        return null;
+    }
+    $k = $r['stato'] === 'spam' ? 'spam' : 'richieste';
+    $da = $k === 'spam' ? $r['mossa'] : (string) chiedi('SELECT ' . CONTATTO . ' FROM {richieste} WHERE id = ?', [$r['id']])->fetchColumn();
+    return date('Y-m-d', strtotime($da . ' +' . tempo($k) . ' ' . TEMPI[$k][0]));
+}
 
 function pulizia(): int
 {
     cartella_codici();
     $tolte = 0;
-    foreach (chiedi("SELECT id FROM {richieste} WHERE mossa < CASE WHEN stato = 'spam' THEN ? WHEN esito = 'accettato' THEN ? ELSE ? END LIMIT 500", [limite('spam'), date('Y-m-d H:i:s', strtotime('-' . ANNI_CLIENTI . ' years')), limite('richieste')])->fetchAll() as $r) {
+    foreach (chiedi("SELECT id FROM {richieste} WHERE (stato = 'spam' AND mossa < ?) OR (esito = 'accettato' AND mossa < ?) OR (" . NON_CLIENTE . ' AND ' . CONTATTO . ' < ?) LIMIT 500', [scadute('spam'), date('Y-m-d H:i:s', strtotime('-' . ANNI_CLIENTI . ' years')), scadute('richieste')])->fetchAll() as $r) {
         elimina_richiesta((int) $r['id']);
         $tolte++;
     }
@@ -30,16 +49,16 @@ function pulizia(): int
 // Richieste che si cancellano entro il giorno dato, dalla più vicina
 function in_cancellazione(string $entro, int $quante = 50): array
 {
-    $mesi = tempo('richieste');
+    $quando = 'DATE(DATE_ADD(' . CONTATTO . ', INTERVAL ' . tempo('richieste') . ' ' . (TEMPI['richieste'][0] === 'days' ? 'DAY' : 'MONTH') . '))';
     return array_map(fn ($r) => ['id' => (int) $r['id'], 'nome' => $r['nome'], 'azienda' => $r['azienda'], 'email' => $r['email'], 'quando' => $r['quando']],
-        chiedi("SELECT id, nome, azienda, email, DATE(DATE_ADD(mossa, INTERVAL $mesi MONTH)) AS quando FROM {richieste} WHERE " . NON_CLIENTE . " AND DATE(DATE_ADD(mossa, INTERVAL $mesi MONTH)) <= ? ORDER BY mossa LIMIT $quante", [$entro])->fetchAll());
+        chiedi("SELECT id, nome, azienda, email, $quando AS quando FROM {richieste} WHERE " . NON_CLIENTE . " AND $quando <= ? ORDER BY quando, id LIMIT $quante", [$entro])->fetchAll());
 }
 
 function quadro_privacy(): array
 {
     // subito: quante cose sparirebbero scegliendo ogni tempo più corto di quello di adesso
     $conta = fn (string $k, string $l): int => match ($k) {
-        'richieste' => numero_db('SELECT COUNT(*) FROM {richieste} WHERE ' . NON_CLIENTE . ' AND mossa < ?', [$l]),
+        'richieste' => numero_db('SELECT COUNT(*) FROM {richieste} WHERE ' . NON_CLIENTE . ' AND ' . CONTATTO . ' < ?', [$l]),
         'spam' => numero_db("SELECT COUNT(*) FROM {richieste} WHERE stato = 'spam' AND mossa < ?", [$l]),
         'percorsi' => numero_db("SELECT COUNT(DISTINCT giorno) FROM {conteggi} WHERE cosa = 'iter' AND giorno < ?", [substr($l, 0, 10)]),
         'totali' => numero_db('SELECT COUNT(DISTINCT giorno) FROM {conteggi} WHERE giorno < ?', [substr($l, 0, 10)]),
@@ -50,11 +69,11 @@ function quadro_privacy(): array
         $ora = tempo($k);
         $subito = [];
         foreach ($ammessi as $t) {
-            $subito[$t] = $t < $ora ? $conta($k, limite($k, $t)) : 0;
+            $subito[$t] = $t < $ora ? $conta($k, $k === 'richieste' || $k === 'spam' ? scadute($k, $t) : limite($k, $t)) : 0;
         }
         $tempi[$k] = ['unita' => $unita === 'days' ? 'giorni' : 'mesi', 'ammessi' => $ammessi, 'ora' => $ora, 'subito' => $subito];
     }
-    return ['tempi' => $tempi, 'clienti' => ANNI_CLIENTI, 'pulizia' => impostazione('ultima_pulizia'), 'prossime' => in_cancellazione(date('Y-m-d', strtotime('+30 days'))), 'controllo' => impostazione('controllo_privacy'),
+    return ['tempi' => $tempi, 'clienti' => ANNI_CLIENTI, 'pulizia' => impostazione('ultima_pulizia'), 'prossime' => in_cancellazione(date('Y-m-d', strtotime('+7 days'))), 'controllo' => impostazione('controllo_privacy'),
         'registro' => chiedi('SELECT quando, testo FROM {registro} ORDER BY quando DESC, id DESC LIMIT 200')->fetchAll()];
 }
 

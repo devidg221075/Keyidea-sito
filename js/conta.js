@@ -14,7 +14,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(da)tot+
 addEventListener('pagehide',()=>{const m=window.KeyideaModulo;if(m&&m.ultimo&&!m.mandato){manda({e:'fine',p,m:m.nome,l:m.ultimo});m.ultimo=''}});
 addEventListener('pageshow',e=>{if(e.persisted)apri('indietro')});
 /* clic che contano */
-const CHE=[[/^tel:/,'tel'],[/^mailto:/,'email'],[/wa\.me\//,'whatsapp'],[/primo-incontro\.html#prenota/,'incontro'],[/contatti\.html#preventivo/,'preventivo'],[/google\.[a-z.]+\/maps/,'mappa'],[/(facebook|instagram|linkedin)\.com/,'social']];
+const CHE=[[/^tel:/,'tel'],[/^mailto:/,'email'],[/primo-incontro\.html#prenota/,'incontro'],[/contatti\.html#preventivo/,'preventivo'],[/google\.[a-z.]+\/maps/,'mappa'],[/(facebook|instagram|linkedin)\.com/,'social']];
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href],[data-conta]');if(!a)return;const c=a.dataset.conta||(CHE.find(x=>x[0].test(a.href||''))||[])[1];if(c)manda({e:'clic',p,c})},true);
 window.KeyideaClic=c=>manda({e:'clic',p,c});
 window.KeyideaConta=(m,c)=>manda({e:'modulo',p,m,c});

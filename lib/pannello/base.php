@@ -207,7 +207,7 @@ function salva_impostazione(string $chiave, $valore): void
  * Per quanto tempo si conserva ogni cosa: [unità, tempi che si possono scegliere, tempo di partenza]. Senza tempo di partenza vale l'ultimo.
  * Quando si cambiano da «Privacy e dati», gli stessi tempi si scrivono nell'informativa del sito (vedi scrivi_informativa in privacy.php).
  */
-const TEMPI = ['richieste' => ['months', [6, 12, 18, 24], 12], 'spam' => ['days', [7, 15, 30]], 'percorsi' => ['days', [30, 60, 90]], 'totali' => ['months', [6, 13, 25]], 'registro' => ['months', [6, 12, 24]]];
+const TEMPI = ['richieste' => ['days', [30, 60, 90], 30], 'spam' => ['days', [7, 15, 30]], 'percorsi' => ['days', [30, 60, 90]], 'totali' => ['months', [6, 13, 25]], 'registro' => ['months', [6, 12, 24]]];
 
 function tempo(string $cosa): int
 {
