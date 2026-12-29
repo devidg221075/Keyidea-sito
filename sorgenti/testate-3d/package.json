@@ -1,0 +1,11 @@
+{
+  "name": "keyidea-testate-3d",
+  "private": true,
+  "scripts": {
+    "build": "esbuild motore.js --bundle --minify --format=iife --target=es2021 --outfile=../../js/hero3d.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

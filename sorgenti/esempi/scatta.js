@@ -1,0 +1,4 @@
+const{chromium}=require('playwright'),fs=require('fs');const D=__dirname+'/',solo=process.argv.slice(2);(async()=>{fs.writeFileSync(D+'arte.html',fs.readFileSync(D+'testa.html','utf8')+fs.readFileSync(D+'arte.js','utf8')+'</script>');
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:2400,height:1200}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+D+'arte.html',{waitUntil:'networkidle'});await p.evaluate(()=>document.fonts.ready);
+console.log(await p.evaluate(()=>['Italiana','Fraunces','Syne','Outfit','Archivo','Unbounded'].map(f=>f+':'+[...document.fonts].some(x=>x.family.includes(f)&&x.status=='loaded')).join(' ')));
+const I=await p.evaluate(()=>[...document.querySelectorAll('section')].map(s=>s.id));for(const i of I)if(!solo.length||solo.includes(i))await p.locator('#'+i).screenshot({path:D+'tex/'+i+'.png'});console.log(I.length);await b.close()})()

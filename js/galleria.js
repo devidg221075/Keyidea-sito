@@ -1,0 +1,1 @@
+(()=>{{let n=document.getElementById("gl");if(n){let o=document.getElementById("gl-n");document.querySelectorAll("[name=gf]").forEach(e=>e.onchange=()=>{let l=0;n.querySelectorAll("li").forEach(t=>{t.hidden=e.value!=="tutti"&&t.dataset.g!==e.value,t.hidden||l++}),o.textContent=l+" esempi"})}}})();

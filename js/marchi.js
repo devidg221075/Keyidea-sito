@@ -1,0 +1,1 @@
+(()=>{{let c=document.getElementById("mr-g");c&&document.querySelectorAll("[name=mr]").forEach(e=>e.onchange=()=>{let a=e.value,l=e.dataset.u?a+"-uno":a;c.querySelectorAll("img").forEach(t=>{t.src=`img/loghi/${t.dataset.t==="c"?a:l}.svg`,t.alt=t.alt.replace(/^\S.*?,/,e.dataset.n+",")})})}})();
