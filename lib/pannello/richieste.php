@@ -55,7 +55,7 @@ function card_richieste(): array
     $oggi = date('Y-m-d');
     $c = riga_db("SELECT SUM(stato = 'nuova' AND scade >= ?) AS nuove, SUM(stato = 'nuova' AND scade < ?) AS ritardo, SUM(stato = 'attesa') AS attesa, SUM(stato = 'attesa' AND ricorda <= ?) AS ricorda, COALESCE(SUM(IF(stato = 'attesa', una_tantum, 0)), 0) AS una, COALESCE(SUM(IF(stato = 'attesa', mensile, 0)), 0) AS mese FROM {richieste}", [$oggi, $oggi, $oggi]);
     $da = date('Y-m-d H:i:s', strtotime('-30 days'));
-    return array_map('intval', $c ?? []) + ['ricevute' => numero_db('SELECT COUNT(*) FROM {richieste} WHERE arrivata > ?', [$da]), 'evase' => numero_db("SELECT COUNT(*) FROM {richieste} WHERE stato = 'evasa' AND evasa > ?", [$da]),
+    return array_map('intval', $c ?? []) + ['ricevute' => numero_db('SELECT COUNT(*) FROM {richieste} WHERE stato <> \'spam\' AND arrivata > ?', [$da]), 'spam' => numero_db("SELECT COUNT(*) FROM {richieste} WHERE stato = 'spam'"), 'evase' => numero_db("SELECT COUNT(*) FROM {richieste} WHERE stato = 'evasa' AND evasa > ?", [$da]),
         'incontri' => numero_db("SELECT COUNT(*) FROM {incontri} WHERE stato = 'chiesto' AND giorno >= ?", [$oggi])];
 }
 
@@ -66,7 +66,8 @@ function elenco_richieste(array $f): array
         'ritardo' => [["stato = 'nuova'", 'scade < ?'], [$oggi], 'scade, arrivata'],
         'attesa' => [["stato = 'attesa'"], [], 'ricorda IS NULL, ricorda, mossa DESC'],
         'evase' => [["stato = 'evasa'"], [], 'evasa DESC'],
-        'tutte' => [['1 = 1'], [], 'arrivata DESC'],
+        'tutte' => [["stato <> 'spam'"], [], 'arrivata DESC'],
+        'spam' => [["stato = 'spam'"], [], 'mossa DESC'],
         'nuove' => [["stato = 'nuova'"], [], 'scade, arrivata'],
     ];
     $vista = $f['vista'] ?? 'nuove';
@@ -98,13 +99,15 @@ function dettaglio_richiesta(int $id): array
     $stesse = $r['email'] !== '' ? chiedi('SELECT id, arrivata, modulo, servizi, stato, esito FROM {richieste} WHERE email = ? AND id <> ? ORDER BY arrivata DESC LIMIT 5', [$r['email'], $id])->fetchAll() : [];
     $i = riga_db("SELECT * FROM {incontri} WHERE richiesta = ? AND stato <> 'annullato' ORDER BY id DESC LIMIT 1", [$id]);
     return ['email' => $r['email'], 'telefono' => $r['telefono'], 'origine' => $r['origine'], 'messaggio' => (string) $r['messaggio'], 'diario' => chiedi('SELECT id, quando, tipo, oggetto, testo FROM {diario} WHERE richiesta = ? ORDER BY quando, id', [$id])->fetchAll(),
-        'stesse' => $stesse, 'incontro' => $i ? riga_incontro($i) : null, 'cancellazione' => $r['esito'] === 'accettato' ? null : date('Y-m-d', strtotime($r['mossa'] . ' +' . MESI_CONSERVAZIONE . ' months'))] + riga_elenco($r);
+        'stesse' => $stesse, 'incontro' => $i ? riga_incontro($i) : null, 'cancellazione' => $r['esito'] === 'accettato' ? null : date('Y-m-d', strtotime($r['mossa'] . ' +' . ($r['stato'] === 'spam' ? tempo('spam') . ' days' : tempo('richieste') . ' months')))] + riga_elenco($r);
 }
 
 function scrivi_diario(int $id, string $tipo, string $testo = '', string $oggetto = ''): void
 {
     chiedi('INSERT INTO {diario} (richiesta, quando, tipo, oggetto, testo) VALUES (?, ?, ?, ?, ?)', [$id, adesso(), $tipo, mb_substr($oggetto, 0, 250), $testo]);
-    chiedi('UPDATE {richieste} SET mossa = ? WHERE id = ?', [adesso(), $id]);
+    if ($tipo !== 'nota') {   // una nota è un appunto, non un contatto: non allunga la conservazione
+        chiedi('UPDATE {richieste} SET mossa = ? WHERE id = ?', [adesso(), $id]);
+    }
 }
 
 function cambia_stato(int $id, string $azione, string $testo, string $esito): void
@@ -122,6 +125,10 @@ function cambia_stato(int $id, string $azione, string $testo, string $esito): vo
         }
         chiedi("UPDATE {richieste} SET stato = 'evasa', esito = ?, evasa = ?, risposta = COALESCE(risposta, ?), ricorda = NULL WHERE id = ?", [$esito, adesso(), adesso(), $id]);
         $testo = trim(ESITI[$esito] . '. ' . $testo);
+    } elseif ($azione === 'spam') {
+        // Esce dagli elenchi e dai numeri, libera l'orario che aveva chiesto e si cancella da sola dopo pochi giorni. Nessuna email parte
+        chiedi("UPDATE {richieste} SET stato = 'spam', esito = '', evasa = NULL, ricorda = NULL, una_tantum = NULL, mensile = NULL WHERE id = ?", [$id]);
+        chiedi("UPDATE {incontri} SET stato = 'annullato', occupa = NULL WHERE richiesta = ?", [$id]);
     } elseif ($azione === 'riapri') {
         // Riaperta: i giorni ripartono da oggi
         chiedi("UPDATE {richieste} SET stato = 'nuova', esito = '', evasa = NULL, scade = ? WHERE id = ?", [scadenza(adesso()), $id]);
@@ -149,7 +156,7 @@ function salva_preventivo(int $id, array $d): void
     if ($g !== '' && (!preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $g, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1]))) {
         throw new Avviso('Controlla la data del promemoria.');
     }
-    chiedi('UPDATE {richieste} SET una_tantum = ?, mensile = ?, ricorda = ?, mossa = ? WHERE id = ?', [$euro($d['una'] ?? ''), $euro($d['mese'] ?? ''), $g === '' ? null : $g, adesso(), $id]);
+    chiedi('UPDATE {richieste} SET una_tantum = ?, mensile = ?, ricorda = ? WHERE id = ?', [$euro($d['una'] ?? ''), $euro($d['mese'] ?? ''), $g === '' ? null : $g, $id]);
 }
 
 function file_risposta(): array
@@ -229,7 +236,7 @@ function elimina_richiesta(int $id): void
 
 function numeri_richieste(string $da, string $a): array
 {
-    $righe = chiedi('SELECT modulo, stato, esito, arrivata, risposta, scade, una_tantum, mensile FROM {richieste} WHERE arrivata BETWEEN ? AND ?', ["$da 00:00:00", "$a 23:59:59"])->fetchAll();
+    $righe = chiedi('SELECT modulo, stato, esito, arrivata, risposta, scade, una_tantum, mensile FROM {richieste} WHERE stato <> \'spam\' AND arrivata BETWEEN ? AND ?', ["$da 00:00:00", "$a 23:59:59"])->fetchAll();
     $o = ['ricevute' => count($righe), 'nuove' => 0, 'ritardo' => 0, 'attesa' => 0, 'accettato' => 0, 'rifiutato' => 0, 'altro' => 0, 'puntuali' => 0, 'risposte' => 0, 'giorni' => null, 'una' => 0, 'mese' => 0, 'attesa_una' => 0, 'attesa_mese' => 0];
     $oggi = date('Y-m-d');
     $tempi = [];

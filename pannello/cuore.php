@@ -11,7 +11,7 @@ if (!defined('SPORTELLO')) {   // si passa sempre da api.php
 }
 
 require dirname(__DIR__) . '/lib/persona.php';
-foreach (['base', 'accessi', 'email', 'richieste', 'incontri', 'conteggi', 'lavori', 'google'] as $f) {
+foreach (['base', 'accessi', 'email', 'richieste', 'incontri', 'conteggi', 'lavori', 'privacy', 'google'] as $f) {
     require dirname(__DIR__) . "/lib/pannello/$f.php";
 }
 
@@ -132,6 +132,7 @@ $LEGGI = [
     'pronte' => fn () => ['righe' => chiedi('SELECT id, titolo, testo, usata FROM {pronte} ORDER BY titolo')->fetchAll()],
     'statistiche' => fn (array $d) => ['richieste' => numeri_richieste(...periodo($d))] + statistiche(...periodo($d)),
     'google' => fn (array $d) => parole_google(...periodo($d)),
+    'privacy' => fn () => quadro_privacy(),
     'impostazioni' => function (array $d, array $io) {
         $mie = chiedi("SELECT chiave, visto, agente FROM {accessi} WHERE utente = ? AND tipo = 'sessione' AND scade > ? ORDER BY visto DESC", [$io['id'], adesso()])->fetchAll();
         $chiave = google_chiave();
@@ -216,6 +217,10 @@ $CAMBIA = [
         }
         return ['ok' => true];
     },
+    'privacy' => fn (array $d) => salva_privacy($d),
+    // Email e telefono viaggiano nel corpo, mai nell'indirizzo: così non finiscono nei registri del server
+    'persona' => fn (array $d) => dati_persona($testo($d['chi'] ?? '', 254)),
+    'persona-elimina' => fn (array $d) => elimina_persona($testo($d['chi'] ?? '', 254)),
     'dispositivo' => function (array $d, array $io) {
         if (preg_match('/^[0-9a-f]{16}$/', (string) ($d['id'] ?? ''))) {
             chiedi('DELETE FROM {accessi} WHERE utente = ? AND chiave LIKE ? AND chiave <> ?', [$io['id'], $d['id'] . '%', $io['sessione']]);
@@ -292,7 +297,25 @@ try {
         if (!hash_equals($io['gettone'], (string) ($_SERVER['HTTP_X_GETTONE'] ?? ''))) {
             throw new Avviso('La pagina è rimasta aperta a lungo: ricaricala.', 403, ['ricarica' => true]);
         }
-        esito($CAMBIA[$f](corpo(), $io));
+        $d = corpo();
+        $e = $CAMBIA[$f]($d, $io);
+        // Che cosa è cambiato, senza dati di clienti. Il resto della cronologia lo scrivono le funzioni di lib/pannello/privacy.php
+        $fatto = match (true) {
+            $f === 'elimina' => 'Eliminata una richiesta',
+            $f === 'azione' && ($d['azione'] ?? '') === 'spam' => 'Una richiesta segnata come spam',
+            $f === 'persona' && $e['righe'] => 'Cercati i dati di una persona',
+            $f === 'orari' => 'Cambiati gli orari degli incontri',
+            $f === 'pronta' => empty($d['togli']) ? 'Salvata una risposta pronta' : 'Eliminata una risposta pronta',
+            $f === 'profilo' => isset($d['nuova']) ? 'Cambiata la password' : 'Cambiati nome o email di accesso',
+            $f === 'dispositivo' => 'Scollegato un dispositivo',
+            $f === 'google' => empty($d['scollega']) ? 'Collegato Google Search Console' : 'Scollegato Google Search Console',
+            $f === 'impostazioni' => isset($d['chiusure']) ? 'Cambiati i giorni di chiusura' : (isset($d['stile']) ? 'Cambiato lo stile delle email' : 'Cambiate le email automatiche'),
+            default => '',
+        };
+        if ($fatto !== '') {
+            segna_modifica($fatto);
+        }
+        esito($e);
     } elseif ($f === 'prova-email') {
         // Anteprima dell'email scelta, dentro Impostazioni. Nessuno script può partire da lì
         header('Content-Type: text/html; charset=utf-8');

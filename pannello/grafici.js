@@ -18,6 +18,7 @@ window.PN = window.PN || {};
   const DISEGNI = {
     casa: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z',
     posta: 'M3 6h18v12H3zM3 7l9 6 9-6', grafico: 'M4 20V10M10 20V4M16 20v-8M21 20H3', agenda: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', pronte: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
+    scudo: 'M12 3l7.5 3v5.5c0 4.6-3.1 7.9-7.5 9.5-4.4-1.6-7.5-4.9-7.5-9.5V6zM8.8 12l2.3 2.3 4.3-4.6',
     ingranaggio: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', esci: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9',
     telefono: 'M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z', cerca: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21', piu: 'M12 5v14M5 12h14', indietro: 'M15 5l-7 7 7 7', avanti: 'M9 5l7 7-7 7',
     graffetta: 'M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8', x: 'M6 6l12 12M18 6L6 18', nota: 'M5 4h14v11l-5 5H5zM14 20v-5h5', spunta: 'M5 12.5l4.5 4.5L19 7', riapri: 'M4 12a8 8 0 1 1 2.5 5.8M4 12V7M4 12h5',
@@ -34,7 +35,7 @@ window.PN = window.PN || {};
   /* Lo stato di una richiesta: segno, parola e colore insieme, mai solo il colore */
   const tardi = r => r.stato === 'nuova' && r.restano < 0;
   const stato = r => tardi(r) ? ['no', 'orologio', `In ritardo di ${-r.restano} ${r.restano === -1 ? 'giorno' : 'giorni'}`] : r.stato === 'nuova' ? ['nu', 'posta', r.restano === 0 ? 'Da rispondere oggi' : `Da rispondere, ${r.restano} ${r.restano === 1 ? 'giorno' : 'giorni'}`]
-    : r.stato === 'attesa' ? ['at', 'orologio', r.ricorda && r.ricorda <= PN.oggi ? 'Da risentire' : 'In attesa del cliente'] : r.esito === 'accettato' ? ['si', 'spunta', 'Accettato'] : r.esito === 'rifiutato' ? ['fi', 'x', 'Non andato a buon fine'] : ['fi', 'spunta', 'Risolta'];
+    : r.stato === 'spam' ? ['fi', 'x', 'Spam'] : r.stato === 'attesa' ? ['at', 'orologio', r.ricorda && r.ricorda <= PN.oggi ? 'Da risentire' : 'In attesa del cliente'] : r.esito === 'accettato' ? ['si', 'spunta', 'Accettato'] : r.esito === 'rifiutato' ? ['fi', 'x', 'Non andato a buon fine'] : ['fi', 'spunta', 'Risolta'];
   const segno = r => { const [c, i, t] = stato(r); return h('span.segno', { class: c }, ico(i, 15), t); };
   const euro = (una, mese) => [una ? n(una) + ' €' : '', mese ? n(mese) + ' € al mese' : ''].filter(Boolean).join(' + ');
 

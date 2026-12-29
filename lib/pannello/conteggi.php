@@ -255,10 +255,15 @@ function statistiche(string $da, string $a): array
         $elenchi[$cosa] = array_map(fn ($r) => [$r['valore'], (int) $r['n'], (int) $r['m']],
             chiedi("SELECT valore, SUM(n) AS n, SUM(m) AS m FROM {conteggi} WHERE giorno BETWEEN ? AND ? AND cosa = ? GROUP BY valore ORDER BY SUM(n) DESC, valore LIMIT $quanti", [$da, $a, $cosa])->fetchAll());
     }
+    // I percorsi si conservano meno del resto: se il periodo comincia prima, mostrarne solo una parte darebbe uscite sbagliate
+    $percorsi = $da >= substr(limite('percorsi'), 0, 10);
+    if (!$percorsi) {
+        $elenchi['iter'] = [];
+    }
     $primo = chiedi('SELECT MIN(giorno) FROM {conteggi}')->fetchColumn();
     [$da2, $a2] = periodo_prima($da, $a);
     $ora = totali_periodo($da, $a);
-    return ['da' => $da, 'a' => $a, 'giorni' => $giorni ?: new stdClass(), 'ora' => $ora, 'prima' => $primo && $primo <= $da2 ? totali_periodo($da2, $a2) : null, 'elenchi' => $elenchi, 'primo' => $primo ?: null, 'titoli' => titoli_pagine(), 'consigli' => consigli($ora, $elenchi)];
+    return ['da' => $da, 'a' => $a, 'giorni' => $giorni ?: new stdClass(), 'ora' => $ora, 'prima' => $primo && $primo <= $da2 ? totali_periodo($da2, $a2) : null, 'elenchi' => $elenchi, 'primo' => $primo ?: null, 'titoli' => titoli_pagine(), 'consigli' => consigli($ora, $elenchi, $percorsi), 'percorsi' => $percorsi, 'giorni_percorsi' => tempo('percorsi')];
 }
 
 // Il nome di ogni pagina come si legge nel menu del sito: lo scrive chi costruisce il sito in lib/pagine.json
@@ -271,7 +276,7 @@ function titoli_pagine(): array
  * Che cosa migliorare: poche regole semplici, solo quando i numeri bastano per dire qualcosa.
  * Ogni voce: [tipo, titolo, spiegazione]. Tipi: bene, guarda.
  */
-function consigli(array $o, array $e): array
+function consigli(array $o, array $e, bool $percorsi = true): array
 {
     if ($o['visite'] < 50) {
         return [['guarda', 'È presto per i consigli', 'Servono almeno 50 visite nel periodo. Adesso sono ' . $o['visite'] . '. Prova con un periodo più lungo.']];
@@ -299,7 +304,7 @@ function consigli(array $o, array $e): array
     }
     $fondo = $mappa('fondo');
     $peggio = null;
-    foreach ($e['pagina'] as [$p, $n, $entrate]) {
+    foreach ($percorsi ? $e['pagina'] : [] as [$p, $n, $entrate]) {
         if ($n >= 30 && $entrate >= 15 && !in_array($p, ['contatti', 'primo-incontro', 'grazie', 'privacy', 'cookie'], true)) {
             $esce = 1 - min(1, ($via[$p] ?? 0) / $n);
             if ($esce > .75 && (!$peggio || $esce * $n > $peggio[1] * $peggio[2])) {

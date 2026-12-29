@@ -19,9 +19,10 @@ if (!is_array($d)) {
 }
 try {
     require __DIR__ . '/lib/persona.php';
-    foreach (['base', 'conteggi', 'email', 'richieste', 'incontri', 'lavori'] as $f) {
+    foreach (['base', 'conteggi', 'email', 'richieste', 'incontri', 'lavori', 'privacy'] as $f) {
         require __DIR__ . "/lib/pannello/$f.php";
     }
+    cartella_codici();   // i codici antispam più vecchi di un giorno si cancellano anche se nessuno usa i moduli
     if (db() && impostazione('tabelle')) {
         conta($d, __DIR__);
         lavori_del_giorno();

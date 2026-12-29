@@ -365,3 +365,8 @@ dialog::backdrop{background:rgba(26,5,64,.62)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01ms!important}}
 @media(forced-colors:active){.barre i,.imbuto i{background:Highlight}.graf .ba{fill:Highlight}}
+/* Dati e privacy */
+.privacy .tempi span+span{margin-left:auto;text-align:right}
+.privacy h3{margin:28px 0 4px}.privacy .tempi{margin-top:0}
+.privacy .trovati h3{margin:24px 0 6px}.privacy .trovati .fila,.privacy .piccola+.sotto,.privacy .fila+.sotto{margin-top:16px}.privacy .fila{margin-top:16px}
+.solo-tel{display:none}@media(max-width:860px){.solo-tel{display:block}}

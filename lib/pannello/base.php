@@ -7,9 +7,8 @@
  * Senza lib/dati.php il sito funziona lo stesso: i moduli partono per email e non si conta niente.
  */
 
-const VERSIONE_TABELLE = 1;
+const VERSIONE_TABELLE = 2;
 const GIORNI_RISPOSTA = 5;       // giorni lavorativi: dopo, una richiesta è «in ritardo»
-const MESI_CONSERVAZIONE = 12;    // come scritto nell'informativa privacy
 
 defined('DESTINATARIO') || define('DESTINATARIO', 'info@keyidea.it');
 defined('MITTENTE') || define('MITTENTE', 'info@keyidea.it');
@@ -139,7 +138,7 @@ function crea_tabelle(): void
         'utenti' => "$id, nome VARCHAR(80) NOT NULL, email VARCHAR(180) NOT NULL, password VARCHAR(255) NOT NULL DEFAULT '', creato DATETIME NOT NULL, entrato DATETIME NULL, UNIQUE KEY email (email)",
         'accessi' => "chiave CHAR(64) NOT NULL PRIMARY KEY, utente INT UNSIGNED NOT NULL, tipo VARCHAR(10) NOT NULL, creato DATETIME NOT NULL, visto DATETIME NOT NULL, scade DATETIME NOT NULL, agente VARCHAR(80) NOT NULL DEFAULT '', KEY utente (utente, tipo), KEY scade (scade)",
         'tentativi' => "$id, chi CHAR(64) NOT NULL, quando DATETIME NOT NULL, KEY chi (chi, quando)",
-        // stato: nuova (da rispondere), attesa (tocca al cliente), evasa. esito, solo se evasa: accettato, rifiutato, altro
+        // stato: nuova (da rispondere), attesa (tocca al cliente), evasa, spam. esito, solo se evasa: accettato, rifiutato, altro
         'richieste' => "$id, gettone CHAR(64) NULL, arrivata DATETIME NOT NULL, scade DATE NOT NULL, modulo VARCHAR(16) NOT NULL, nome VARCHAR(120) NOT NULL, email VARCHAR(254) NOT NULL DEFAULT '', telefono VARCHAR(40) NOT NULL DEFAULT '',"
             . " azienda VARCHAR(160) NOT NULL DEFAULT '', servizi VARCHAR(400) NOT NULL DEFAULT '', origine VARCHAR(60) NOT NULL DEFAULT '', messaggio TEXT NULL, stato VARCHAR(10) NOT NULL DEFAULT 'nuova', esito VARCHAR(10) NOT NULL DEFAULT '',"
             . " risposta DATETIME NULL, evasa DATETIME NULL, mossa DATETIME NOT NULL, ricorda DATE NULL, una_tantum INT UNSIGNED NULL, mensile INT UNSIGNED NULL, avvisata TINYINT NOT NULL DEFAULT 0, confermata TINYINT NOT NULL DEFAULT 0,"
@@ -148,6 +147,7 @@ function crea_tabelle(): void
         // occupa: giorno e ora finché l'incontro è valido. È unico: due persone non possono prendere lo stesso posto
         'incontri' => "$id, richiesta INT UNSIGNED NULL, giorno DATE NOT NULL, ora CHAR(5) NOT NULL, durata SMALLINT UNSIGNED NOT NULL, modo VARCHAR(10) NOT NULL DEFAULT '', dove VARCHAR(250) NOT NULL DEFAULT '', stato VARCHAR(10) NOT NULL, occupa CHAR(16) NULL, UNIQUE KEY occupa (occupa), KEY giorno (giorno), KEY richiesta (richiesta)",
         'pronte' => "$id, titolo VARCHAR(120) NOT NULL, testo TEXT NOT NULL, usata INT UNSIGNED NOT NULL DEFAULT 0",
+        'registro' => "$id, quando DATETIME NOT NULL, testo VARCHAR(250) NOT NULL, KEY quando (quando)",
         // Solo totali del giorno: nessuna riga parla di una persona
         'conteggi' => 'giorno DATE NOT NULL, cosa VARCHAR(12) NOT NULL, valore VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, n INT UNSIGNED NOT NULL DEFAULT 0, m INT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (giorno, cosa, valore), KEY cosa (cosa, giorno)',
     ];
@@ -201,6 +201,31 @@ function salva_impostazione(string $chiave, $valore): void
 {
     $v = json_encode($valore, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     chiedi('INSERT INTO {impostazioni} (chiave, valore) VALUES (?, ?) ON DUPLICATE KEY UPDATE valore = VALUES(valore)', [$chiave, $v]);
+}
+
+/*
+ * Per quanto tempo si conserva ogni cosa: [unità, tempi che si possono scegliere, tempo di partenza]. Senza tempo di partenza vale l'ultimo.
+ * Quando si cambiano da «Privacy e dati», gli stessi tempi si scrivono nell'informativa del sito (vedi scrivi_informativa in privacy.php).
+ */
+const TEMPI = ['richieste' => ['months', [6, 12, 18, 24], 12], 'spam' => ['days', [7, 15, 30]], 'percorsi' => ['days', [30, 60, 90]], 'totali' => ['months', [6, 13, 25]], 'registro' => ['months', [6, 12, 24]]];
+
+function tempo(string $cosa): int
+{
+    [, $ammessi] = TEMPI[$cosa];
+    $t = (int) (impostazione('tempi', [])[$cosa] ?? 0);
+    return in_array($t, $ammessi, true) ? $t : (TEMPI[$cosa][2] ?? max($ammessi));
+}
+
+// Il momento prima del quale una cosa è troppo vecchia
+function limite(string $cosa, int $tempo = 0): string
+{
+    return date('Y-m-d H:i:s', strtotime('-' . ($tempo ?: tempo($cosa)) . ' ' . TEMPI[$cosa][0]));
+}
+
+// Cronologia delle modifiche fatte nel pannello: che cosa e quando, mai i dati di una persona
+function segna_modifica(string $testo): void
+{
+    chiedi('INSERT INTO {registro} (quando, testo) VALUES (?, ?)', [adesso(), mb_substr($testo, 0, 250)]);
 }
 
 /* ---------- Segreti nel database ----------

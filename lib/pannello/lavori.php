@@ -23,9 +23,11 @@ function lavori_del_giorno(): void
         if (!db() || !impostazione('tabelle')) {
             return;
         }
+        tabelle_pronte();
         $oggi = date('Y-m-d');
         if (tocca_a_me('fatto_pulizia', $oggi)) {
             pulizia();
+            scrivi_informativa();   // dopo un aggiornamento del sito le pagine tornano ai tempi di partenza: qui si rimettono quelli scelti
         }
         if ((int) date('G') < 8) {
             return;
@@ -51,7 +53,7 @@ function promemoria(): void
 {
     $oggi = date('Y-m-d');
     $righe = [];
-    $conto = ['ritardo' => 0, 'scade' => 0, 'risenti' => 0, 'incontri' => 0];
+    $conto = ['ritardo' => 0, 'scade' => 0, 'risenti' => 0, 'incontri' => 0, 'dati' => 0];
     $chi = fn (array $r): string => $r['nome'] . ($r['azienda'] !== '' ? ', ' . $r['azienda'] : '');
     $link = fn ($id): string => indirizzo_sito() . 'pannello/#/richieste/' . $id;
     foreach (chiedi("SELECT i.*, r.nome, r.azienda FROM {incontri} i JOIN {richieste} r ON r.id = i.richiesta WHERE i.giorno = ? AND i.stato IN ('chiesto', 'confermato') ORDER BY i.ora", [$oggi])->fetchAll() as $r) {
@@ -69,11 +71,22 @@ function promemoria(): void
         $righe[] = [$link($r['id']), 'Da risentire', $chi($r)];
         $conto['risenti']++;
     }
+    // Una volta al mese, il primo giorno di lavoro: quello che il pannello non può cancellare da solo
+    if (tocca_a_me('fatto_privacy', date('Y-m'))) {
+        foreach (in_cancellazione(date('Y-m-t'), 10) as $r) {
+            $righe[] = [$link($r['id']), 'Si cancella il ' . date('j/n', strtotime($r['quando'])), $chi($r) . '. Togli anche le sue email dalla posta'];
+            $conto['dati']++;
+        }
+        if (controllo_da_rifare()) {
+            $righe[] = [indirizzo_sito() . 'pannello/#/privacy', 'Controllo privacy dell’anno', 'Pochi minuti: l’elenco è nel pannello'];
+            $conto['dati']++;
+        }
+    }
     $a = destinatario_pannello();
     if (!$righe || $a === '') {
         return;
     }
-    $parti = array_filter([$conto['incontri'] ? $conto['incontri'] . ($conto['incontri'] === 1 ? ' incontro oggi' : ' incontri oggi') : '', $conto['ritardo'] ? $conto['ritardo'] . ' in ritardo' : '', $conto['scade'] ? $conto['scade'] . ($conto['scade'] === 1 ? ' in scadenza' : ' in scadenza') : '', $conto['risenti'] ? $conto['risenti'] . ' da risentire' : '']);
+    $parti = array_filter([$conto['incontri'] ? $conto['incontri'] . ($conto['incontri'] === 1 ? ' incontro oggi' : ' incontri oggi') : '', $conto['ritardo'] ? $conto['ritardo'] . ' in ritardo' : '', $conto['scade'] ? $conto['scade'] . ($conto['scade'] === 1 ? ' in scadenza' : ' in scadenza') : '', $conto['risenti'] ? $conto['risenti'] . ' da risentire' : '', $conto['dati'] ? 'privacy' : '']);
     email_pannello($a, 'Oggi: ' . implode(', ', $parti), ['titolo' => 'La tua giornata.', 'testo' => count($righe) === 1 ? 'C’è una cosa da guardare.' : 'Ci sono ' . count($righe) . ' cose da guardare.', 'righe' => array_slice($righe, 0, 20), 'pulsante' => [indirizzo_sito() . 'pannello/', 'Apri il pannello'], 'nota' => 'Questo messaggio arriva solo quando c’è qualcosa da fare. Si spegne da Impostazioni.']);
 }
 
@@ -98,18 +111,6 @@ function riepilogo_mensile(): void
     $numeri[] = ['Pagine più viste', implode("\n", $piu)];
     email_pannello($a, 'Il sito a ' . $mese . ': ' . $o['visite'] . ' visite, ' . $o['richieste'] . ' richieste', ['titolo' => 'Com’è andato ' . $mese . '.', 'testo' => 'I numeri del sito e, sotto, che cosa si può migliorare.', 'numeri' => $numeri, 'righe' => array_map(fn ($c) => ['', $c[1], $c[2]], $s['consigli']),
         'pulsante' => [indirizzo_sito() . "pannello/#/statistiche?dal=$da&al=$fine", 'Apri le statistiche'], 'nota' => 'Arriva una volta al mese. Si spegne da Impostazioni.']);
-}
-
-function pulizia(): void
-{
-    $limite = date('Y-m-d H:i:s', strtotime('-' . MESI_CONSERVAZIONE . ' months'));
-    $clienti = date('Y-m-d H:i:s', strtotime('-10 years'));   // chi è diventato cliente: gli anni chiesti dalle norme civili e fiscali
-    foreach (chiedi("SELECT id FROM {richieste} WHERE mossa < IF(esito = 'accettato', ?, ?) LIMIT 100", [$clienti, $limite])->fetchAll() as $r) {
-        elimina_richiesta((int) $r['id']);
-    }
-    chiedi('DELETE FROM {incontri} WHERE giorno < ? AND richiesta IS NULL', [date('Y-m-d', strtotime('-1 month'))]);
-    chiedi('DELETE FROM {accessi} WHERE scade < ?', [adesso()]);
-    chiedi('DELETE FROM {tentativi} WHERE quando < ?', [date('Y-m-d H:i:s', time() - 86400)]);
 }
 
 // Cambiano le chiusure dello studio: si rifanno i conti delle richieste aperte
